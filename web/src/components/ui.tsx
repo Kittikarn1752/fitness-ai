@@ -134,7 +134,7 @@ export function Segmented<V extends string>({
               }
             }}
             className={cx(
-              "flex-1 rounded-full px-3.5 font-medium transition-colors",
+              "flex-1 whitespace-nowrap rounded-full px-3.5 font-medium transition-colors",
               size === "sm" ? "h-8 text-[13px]" : "h-9 text-sm",
               on ? "bg-surface-1 text-fg shadow-sm ring-1 ring-line" : "text-fg-2 hover:text-fg",
             )}
