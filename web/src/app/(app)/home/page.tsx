@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarCog, MessageCircle, Salad, Swords } from "lucide-react";
 import { EquipmentIcon } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { QuestCard, usePlan } from "@/components/quest";
 import { Button, ButtonLink, cx } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, GROUP_LABEL } from "@/mock/exercises";
@@ -89,15 +89,7 @@ export default function Home() {
                   <p className="mt-2 text-fg-2">{t("พักให้ร่างกายฟื้นตัว เดินเบา ๆ ได้", "Let your body recover — a light walk is fine.")}</p>
                 )}
               </div>
-              <PoseThumb
-                start={lead.start}
-                end={lead.end}
-                primary={lead.primary}
-                secondary={lead.secondary}
-                prop={lead.prop}
-                className="aspect-[5/4] w-full"
-                title={t.l(lead.name)}
-              />
+              <ExerciseVisual e={lead} mode="loop" map className="aspect-[5/4] w-full" />
             </div>
             {today.kind !== "rest" && (
               <ButtonLink href="/session" size="xl" className="mt-6 w-full">

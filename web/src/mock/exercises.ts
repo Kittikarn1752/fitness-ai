@@ -24,6 +24,8 @@ export type Exercise = {
   holdSec?: number;
   perSide?: boolean;
   restSec: number;
+  /** flow-exercise-dataset frame id (CC0, see public/art/flow/NOTICE.md); absent → our SVG figure */
+  flow?: string;
   start: Pose;
   end: Pose;
   prop?: Prop;
@@ -97,6 +99,7 @@ const S = (p: Omit<Pose, "hold"> & { hold?: Pose["hold"] }): Pose => p;
 export const EXERCISES: Exercise[] = [
   {
     id: "goblet-squat",
+    flow: "1760",
     name: { th: "สควอทถือดัมเบล (Goblet Squat)", en: "Goblet Squat" },
     group: ["legs", "glutes"],
     primary: ["quads", "glutes"],
@@ -171,6 +174,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "push-up",
+    flow: "0662",
     name: { th: "วิดพื้น (Push-up)", en: "Push-up" },
     group: ["chest", "arms", "core"],
     primary: ["chest", "triceps"],
@@ -215,6 +219,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "knee-push-up",
+    flow: "3211",
     name: { th: "วิดพื้นคุกเข่า", en: "Knee Push-up" },
     group: ["chest", "arms"],
     primary: ["chest", "triceps"],
@@ -302,6 +307,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "biceps-curl",
+    flow: "0294",
     name: { th: "ดัมเบลเคิร์ล (Biceps Curl)", en: "Dumbbell Biceps Curl" },
     group: ["arms"],
     primary: ["biceps"],
@@ -335,6 +341,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "romanian-deadlift",
+    flow: "1459",
     name: { th: "โรมาเนียนเดดลิฟต์ดัมเบล", en: "Dumbbell Romanian Deadlift" },
     group: ["legs", "glutes", "back"],
     primary: ["hamstrings", "glutes"],
@@ -415,6 +422,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "one-arm-row",
+    flow: "0292",
     name: { th: "ดัมเบลโรว์แขนเดียว", en: "One-Arm Dumbbell Row" },
     group: ["back", "arms"],
     primary: ["lats", "back"],
@@ -463,6 +471,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "shoulder-press",
+    flow: "0405",
     name: { th: "ดัมเบลชอลเดอร์เพรสแบบนั่ง", en: "Seated Dumbbell Shoulder Press" },
     group: ["shoulders", "arms"],
     primary: ["shoulders"],
@@ -506,6 +515,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "lateral-raise",
+    flow: "0334",
     name: { th: "ดัมเบลยกข้าง (Lateral Raise)", en: "Dumbbell Lateral Raise" },
     group: ["shoulders"],
     primary: ["shoulders"],
@@ -551,6 +561,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "reverse-lunge",
+    flow: "0381",
     name: { th: "รีเวิร์สลันจ์ถือดัมเบล", en: "Dumbbell Reverse Lunge" },
     group: ["legs", "glutes"],
     primary: ["quads", "glutes"],
@@ -589,6 +600,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "glute-bridge",
+    flow: "3013",
     name: { th: "กลูทบริดจ์ (Glute Bridge)", en: "Glute Bridge" },
     group: ["glutes", "legs", "core"],
     primary: ["glutes"],
@@ -631,6 +643,17 @@ export const EXERCISES: Exercise[] = [
 ];
 
 export const byId = (id: string) => EXERCISES.find((e) => e.id === id);
+
+const MUSCLE_TO_GROUP: Record<Muscle, MuscleGroup> = {
+  chest: "chest", back: "back", lats: "back", lowerback: "back", traps: "back", core: "core", shoulders: "shoulders",
+  biceps: "arms", triceps: "arms", forearms: "arms", quads: "legs", hamstrings: "legs", adductors: "legs", calves: "legs", glutes: "glutes",
+};
+/** Body-map groups for an exercise (primary wins over secondary). */
+export function groupsFor(e: Exercise) {
+  const primary = Array.from(new Set(e.primary.map((m) => MUSCLE_TO_GROUP[m])));
+  const secondary = Array.from(new Set(e.secondary.map((m) => MUSCLE_TO_GROUP[m]))).filter((g) => !primary.includes(g));
+  return { primary, secondary };
+}
 
 export function repsLabel(e: Exercise, t: (th: string, en: string) => string) {
   if (e.reps === null) return t(`${e.holdSec} วินาที`, `${e.holdSec}s hold`);

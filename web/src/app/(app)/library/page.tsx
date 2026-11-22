@@ -5,8 +5,8 @@ import { useMemo, useState } from "react";
 import { Search, SearchX, X } from "lucide-react";
 import { EquipmentIcon, type EquipmentId } from "@/components/art";
 import { BodyMap } from "@/components/bodymap";
-import { PoseThumb } from "@/components/pose";
 import { Button, Chip, cx } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { EQUIPMENT_LABEL, EXERCISES, GROUP_LABEL, LEVEL_LABEL, type MuscleGroup } from "@/mock/exercises";
@@ -126,7 +126,7 @@ export default function LibraryPage() {
               {results.map((e) => (
                 <li key={e.id}>
                   <Link href={`/library/${e.id}`} className="card group block overflow-hidden p-2 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-surface-2">
-                    <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} className="aspect-[5/4] !rounded-[12px]" title={t.l(e.name)} />
+                    <ExerciseVisual e={e} mode="ghost" map className="aspect-[5/4] !rounded-[12px]" />
                     <div className="px-2 pb-2 pt-3">
                       <p className="font-medium leading-snug">{t.l(e.name)}</p>
                       <div className="mt-2 flex items-center justify-between text-xs text-fg-2">

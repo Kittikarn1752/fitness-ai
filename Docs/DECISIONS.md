@@ -39,6 +39,10 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - Owner: stop anchoring to generated reference images; design freely for world-class polish. Reference images are inspiration only.
 - Git initialised locally (`main`); no remote yet.
 
+## Approved by owner — exercise visuals (2026-11-22)
+- Hybrid exercise art: motion from flow-exercise-dataset SVG frames (CC0, AI-generated) recoloured to theme tokens + our own primary/secondary muscle body-map highlight. Our parametric SVG figures remain the fallback where no suitable Flow frames exist (bodyweight squat, forearm plank, dumbbell floor press).
+- Condition: every Flow animation must be reviewed for correct form by a qualified person before production; attribution kept in `web/public/art/flow/NOTICE.md`.
+
 ## Planned for camera phase (owner request 2026-11-22, not started)
 - Research task R-01 in `Docs/RESEARCH.md`: >3 GitHub repos, exercise-specific trained models, compare accuracy/speed/web/license, test on Push-up, Squat, Plank, Bicep Curl, select one with results.
 

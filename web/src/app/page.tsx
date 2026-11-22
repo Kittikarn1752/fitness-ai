@@ -4,10 +4,10 @@ import Link from "next/link";
 import { ArrowDown, Check, CircleCheck, EyeOff, HeartPulse, LockKeyhole, Pause, ShieldCheck, Timer, Video } from "lucide-react";
 import type { ReactNode } from "react";
 import { CoachMark, Flame, RestRing, Wordmark } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { LangToggle } from "@/components/shell";
 import { GoogleButton } from "@/components/signin";
 import { cx, Tally } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs, type ThemeId } from "@/lib/prefs";
 import { byId, EXERCISES } from "@/mock/exercises";
@@ -42,7 +42,7 @@ function MiniSession() {
         <Pause className="size-4" aria-hidden />
       </div>
       <Tally total={6} done={2} current={2} label="2/6" height="h-1.5" />
-      <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} loop className="aspect-[5/4]" title={t.l(e.name)} />
+      <ExerciseVisual e={e} mode="loop" map className="aspect-[5/4]" />
       <div>
         <p className="font-display text-lg font-semibold leading-tight">{t.l(e.name).replace(/\s*\(.*\)/, "")}</p>
         <p className="mt-1 text-xs text-fg-2">{t("เซ็ต 2 จาก 3", "Set 2 of 3")}</p>
@@ -90,7 +90,7 @@ function ThemeCard({ id, name, mood }: { id: ThemeId; name: string; mood: string
         <div className="card mt-4 p-4">
           <p className="text-[11px] text-fg-2">TODAY&apos;S MOVE</p>
           <p className="font-display text-lg font-semibold">Upper Body</p>
-          <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} className="mt-2 aspect-[16/9]" title={e.name.en} />
+          <ExerciseVisual e={e} mode="ghost" className="mt-2 aspect-[16/9]" />
           <div className={cx("mt-3 grid h-10 place-items-center rounded-full bg-accent text-sm font-semibold text-on-accent", id === "neon" && "live-glow")}>Start</div>
         </div>
         <div className="mt-3 flex gap-1">
@@ -279,7 +279,7 @@ export default function Landing() {
               <div className="mt-8 grid grid-cols-3 gap-3">
                 {[curl, row, lunge].map((e) => (
                   <figure key={e.id}>
-                    <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} className="aspect-[4/5]" title={t.l(e.name)} />
+                    <ExerciseVisual e={e} mode="loop" map className="aspect-[4/5]" />
                     <figcaption className="mt-2 text-sm text-fg-2">{t.l(e.name).replace(/\s*\(.*\)/, "")}</figcaption>
                   </figure>
                 ))}

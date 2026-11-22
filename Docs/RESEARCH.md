@@ -81,3 +81,5 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE,
 - Matches: 10 exact (goblet squat, push-up, kneeling push-up, biceps curl, DB RDL, one-arm bent-over row, seated DB shoulder press, DB lateral raise, DB rear lunge, low glute bridge); 2 closest only (plain plank → "front plank with twist"; DB floor press → "kettlebell one arm floor press"); no plain bodyweight squat found.
 - Observations: Flow figures look more realistic/anatomical and animate more smoothly (3 frames) than our parametric figures; recolouring via CSS mask to theme tokens works. They lack muscle highlighting and labelled start/end frames; some variants differ from our exercise (row without bench, plank with twist).
 - Not done: frame-by-frame form review by a qualified person; full-catalogue scan.
+
+**Decision (owner, 2026-11-22):** hybrid adopted for the prototype — 10 Flow frame sets copied to `web/public/art/flow/` (committed, CC0, with NOTICE.md); rendered via CSS mask in `web/src/components/visual.tsx` with our body-map overlay. Plank and floor press keep our figures (Flow only had different variants). Form review still required before production.

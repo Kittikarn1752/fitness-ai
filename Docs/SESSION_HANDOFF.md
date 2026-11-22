@@ -14,7 +14,7 @@
 - Prototype in `web/` (Next.js 16.4.6, React 19.3, Tailwind 4.3). Run: `npm --prefix web run dev` → http://localhost:3000. Details: `web/README.md`.
 - Screens: landing, onboarding (7 steps), dashboard (+ first-login tour), weekly plan (edit/swap/regenerate), library (body-map filter), exercise detail, guided session (+ summary), quests & flame, leaderboard, games (Rep Battle playable; Bingo/Endurance as "not approved" previews), coach (sample chat), nutrition, settings.
 - 3 themes via semantic tokens; TH default / EN; prefs persisted in localStorage (mock).
-- Exercise art: original parametric SVG figures (13 exercises), consistent style, muscle tinting.
+- Exercise art (hybrid, owner-approved): Flow dataset motion frames (CC0, `web/public/art/flow/`) tinted to theme + our muscle body-map overlay, via `components/visual.tsx`; our parametric SVG figures as fallback (squat, plank, floor press). Comparison page: `/library/compare`.
 - Camera research task R-01 recorded in `Docs/RESEARCH.md` (deferred to final phase; preliminary findings only, nothing tested).
 
 ## Last verified checks (2026-11-22)
@@ -30,6 +30,7 @@
 - Landing hero uses product illustration instead of photography (no licensed photo yet).
 
 ## Blockers / owner decisions
+0. Flow animations need form review by a qualified person before production.
 1. Review the prototype and approve or request design changes.
 2. Approve/reject Workout Bingo and Endurance Survival (currently preview-only).
 3. Whether to create a GitHub remote and push (needs explicit request + auth).

@@ -5,19 +5,14 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AlertTriangle, ArrowLeft, BookOpenCheck, ChevronsDown, ChevronsUp, CirclePlay, Plus, ShieldAlert } from "lucide-react";
 import { EquipmentIcon } from "@/components/art";
-import { BodyMap } from "@/components/bodymap";
-import { PosePanel, PoseThumb } from "@/components/pose";
+import { BodyMap, useBodyMapLabels } from "@/components/bodymap";
+import { ExerciseVisual } from "@/components/visual";
 import { usePlan } from "@/components/quest";
 import { Badge, Button, ButtonLink, Dialog, ProtoNote, Segmented } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
-import { byId, EQUIPMENT_LABEL, GROUP_LABEL, LEVEL_LABEL, MUSCLE_LABEL, repsLabel, type MuscleGroup } from "@/mock/exercises";
+import { byId, EQUIPMENT_LABEL, groupsFor, LEVEL_LABEL, MUSCLE_LABEL, repsLabel } from "@/mock/exercises";
 import { DOW } from "@/mock/plan";
-
-const MUSCLE_TO_GROUP: Record<string, MuscleGroup> = {
-  chest: "chest", back: "back", lats: "back", lowerback: "back", traps: "back", core: "core", shoulders: "shoulders",
-  biceps: "arms", triceps: "arms", forearms: "arms", quads: "legs", hamstrings: "legs", adductors: "legs", calves: "legs", glutes: "glutes",
-};
 
 export default function ExerciseDetail() {
   const t = useT();
@@ -25,7 +20,8 @@ export default function ExerciseDetail() {
   const e = byId(id);
   const { prefs, set } = usePrefs();
   const plan = usePlan();
-  const [view, setView] = useState<"start" | "end" | "loop">("loop");
+  const labels = useBodyMapLabels();
+  const [view, setView] = useState<"loop" | "steps">("loop");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
 
@@ -40,13 +36,7 @@ export default function ExerciseDetail() {
     );
   }
 
-  const prim = Array.from(new Set(e.primary.map((m) => MUSCLE_TO_GROUP[m])));
-  const sec = Array.from(new Set(e.secondary.map((m) => MUSCLE_TO_GROUP[m]))).filter((g) => !prim.includes(g));
-  const labels = {
-    ...Object.fromEntries((Object.keys(GROUP_LABEL) as MuscleGroup[]).map((g) => [g, t.l(GROUP_LABEL[g])])),
-    front: t("ด้านหน้า", "Front"),
-    back: t("ด้านหลัง", "Back"),
-  } as Record<MuscleGroup, string> & { front: string; back: string };
+  const { primary: prim, secondary: sec } = groupsFor(e);
   const workoutDays = plan.filter((d) => d.kind !== "rest");
 
   return (
@@ -77,31 +67,32 @@ export default function ExerciseDetail() {
         <section className="space-y-4" aria-label={t("ภาพท่า", "Pose viewer")}>
           <div className="card p-3">
             {view === "loop" ? (
-              <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} loop className="aspect-[5/4]" title={t.l(e.name)} />
+              <ExerciseVisual e={e} mode="loop" map className="aspect-[5/4]" />
             ) : (
-              <PosePanel
-                frame={[e.start, e.end]}
-                pose={view === "start" ? e.start : e.end}
-                primary={e.primary}
-                secondary={e.secondary}
-                prop={e.prop}
-                badge={view === "start" ? "1" : "2"}
-                label={view === "start" ? t("ท่าเริ่ม", "Start") : t("ท่าจบ", "End")}
-                className="aspect-[5/4]"
-              />
+              <ol className={e.flow ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
+                {(e.flow ? ([0, 1, 2] as const) : ([0, 2] as const)).map((f, i) => (
+                  <li key={f} className="relative">
+                    <ExerciseVisual e={e} mode={f} className="aspect-[4/5]" />
+                    <span className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-fg text-xs font-semibold text-bg">{i + 1}</span>
+                  </li>
+                ))}
+              </ol>
             )}
-            <div className="flex items-center justify-between gap-3 px-1 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-3">
               <Segmented
                 label={t("มุมมอง", "View")}
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "start", label: t("1 เริ่ม", "1 Start") },
-                  { value: "end", label: t("2 จบ", "2 End") },
-                  { value: "loop", label: t("วนซ้ำ", "Loop") },
+                  { value: "loop", label: t("เคลื่อนไหว", "Motion") },
+                  { value: "steps", label: t("ทีละจังหวะ", "Step by step") },
                 ]}
               />
-              <span className="hidden text-xs text-fg-3 sm:block">{t("ภาพวาดต้นฉบับ (ต้นแบบ)", "Original art (prototype)")}</span>
+              <span className="text-xs text-fg-3">
+                {e.flow
+                  ? t("ภาพเคลื่อนไหว: Flow exercise dataset (CC0) · รอตรวจท่าทาง", "Motion: Flow exercise dataset (CC0) · pending form review")
+                  : t("ภาพวาดต้นฉบับของเรา", "Our original illustration")}
+              </span>
             </div>
           </div>
           <div className="card grid grid-cols-[140px_1fr] items-center gap-4 p-4 sm:grid-cols-[180px_1fr]">

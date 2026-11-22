@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Info, Moon, Pencil, RefreshCw, Repeat2 } from "lucide-react";
 import { EquipmentIcon } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { usePlan } from "@/components/quest";
 import { Badge, Button, ButtonLink, cx, Dialog } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, GROUP_LABEL, repsLabel } from "@/mock/exercises";
@@ -131,7 +131,7 @@ function PlanInner() {
                 return (
                   <li key={id + i} className="flex items-center gap-4 py-3">
                     <Link href={`/library/${e.id}`} className="shrink-0">
-                      <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} className="h-14 w-[72px] !rounded-[var(--radius-btn)]" title={t.l(e.name)} />
+                      <ExerciseVisual e={e} mode="ghost" className="h-14 w-[72px] !rounded-[var(--radius-btn)]" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <Link href={`/library/${e.id}`} className="font-medium hover:underline">
@@ -215,7 +215,7 @@ function PlanInner() {
                     setSwapFor(null);
                   }}
                 >
-                  <PoseThumb start={alt.start} end={alt.end} primary={alt.primary} secondary={alt.secondary} prop={alt.prop} className="h-12 w-16 !rounded-[10px]" title={t.l(alt.name)} />
+                  <ExerciseVisual e={alt} mode="ghost" className="h-12 w-16 !rounded-[10px]" />
                   <span className="font-medium">{t.l(alt.name)}</span>
                 </button>
               </li>

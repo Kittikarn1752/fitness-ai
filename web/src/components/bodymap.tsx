@@ -5,7 +5,17 @@
  * (Enter/Space) and also work as a read-only "muscles worked" legend.
  */
 import type { KeyboardEvent } from "react";
-import type { MuscleGroup } from "@/mock/exercises";
+import { useT } from "@/lib/i18n";
+import { GROUP_LABEL, type MuscleGroup } from "@/mock/exercises";
+
+export function useBodyMapLabels() {
+  const t = useT();
+  return {
+    ...Object.fromEntries((Object.keys(GROUP_LABEL) as MuscleGroup[]).map((g) => [g, t.l(GROUP_LABEL[g])])),
+    front: t("ด้านหน้า", "Front"),
+    back: t("ด้านหลัง", "Back"),
+  } as Record<MuscleGroup, string> & { front: string; back: string };
+}
 
 type Region = { g: MuscleGroup; d: string };
 

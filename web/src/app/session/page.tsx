@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, SkipForward, X } from "lucide-react";
 import { Flame, RestRing } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { usePlan } from "@/components/quest";
 import { Button, ButtonLink, cx, Dialog, Tally } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, repsLabel, type Exercise } from "@/mock/exercises";
@@ -256,7 +256,7 @@ function SessionInner() {
         {s.phase === "work" ? (
           <>
             <div className="card relative overflow-hidden p-2 sm:p-3">
-              <PoseThumb start={cur.start} end={cur.end} primary={cur.primary} secondary={cur.secondary} prop={cur.prop} loop={!s.paused} className="aspect-[4/3]" title={t.l(cur.name)} />
+              <ExerciseVisual e={cur} mode="loop" playing={!s.paused} map className="aspect-[4/3]" />
               <span className="absolute left-5 top-5 rounded-full bg-[var(--art-line)] px-3 py-1 text-xs font-semibold text-[var(--art-bg)]">
                 {t(`ท่าที่ ${s.ex + 1} จาก ${list.length}`, `Exercise ${s.ex + 1} of ${list.length}`)}
               </span>
@@ -323,7 +323,7 @@ function SessionInner() {
               <section className="card p-4 lg:order-1" aria-labelledby="next-h">
                 <p id="next-h" className="eyebrow mb-3">{t("ถัดไป", "Up next")}</p>
                 <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr] lg:grid-cols-1">
-                  <PoseThumb start={nextUp.start} end={nextUp.end} primary={nextUp.primary} secondary={nextUp.secondary} prop={nextUp.prop} className="aspect-[5/4]" title={t.l(nextUp.name)} />
+                  <ExerciseVisual e={nextUp} mode="loop" map className="aspect-[5/4]" />
                   <div>
                     <p className="font-display text-2xl font-semibold">{t.l(nextUp.name)}</p>
                     <p className="tabular mt-1 text-fg-2">
@@ -343,7 +343,7 @@ function SessionInner() {
         <ol className="mx-auto flex max-w-[1280px] gap-3 overflow-x-auto px-6 py-4">
           {list.map((e, i) => (
             <li key={e.id} className={cx("flex min-w-[200px] items-center gap-3 rounded-[var(--radius-btn)] border p-2 pr-4", i === s.ex ? "border-accent bg-accent-soft" : "border-line", i < s.ex && "opacity-50")}>
-              <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} className="h-11 w-14 !rounded-[10px]" title={t.l(e.name)} />
+              <ExerciseVisual e={e} mode="ghost" className="h-11 w-14 !rounded-[10px]" />
               <span className="text-sm">
                 <span className="block font-medium leading-tight">{t.l(e.name).replace(/\s*\(.*\)/, "")}</span>
                 <span className="tabular text-fg-2">{e.sets} × {repsLabel(e, t)}</span>

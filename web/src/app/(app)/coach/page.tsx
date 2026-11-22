@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Info, Repeat2 } from "lucide-react";
 import { CoachMark } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { Badge, cx, Switch } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT, type L } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId } from "@/mock/exercises";
@@ -110,7 +110,7 @@ export default function CoachPage() {
                         const e = byId(id)!;
                         return (
                           <li key={id} className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2">
-                            <PoseThumb start={e.start} end={e.end} primary={e.primary} secondary={e.secondary} prop={e.prop} className="h-12 w-16 shrink-0 !rounded-[10px]" title={t.l(e.name)} />
+                            <ExerciseVisual e={e} mode="ghost" className="h-12 w-16 shrink-0 !rounded-[10px]" />
                             <div className="min-w-0 flex-1">
                               <Link href={`/library/${e.id}`} className="block truncate text-sm font-medium hover:underline">{t.l(e.name)}</Link>
                               <Link href="/plan?edit=1" className="mt-0.5 inline-flex items-center gap-1 text-xs text-accent">

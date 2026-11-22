@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Grid3x3, Hourglass, RotateCcw } from "lucide-react";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
-import { PoseThumb } from "@/components/pose";
 import { Badge, Button, ButtonLink, Chip, cx, ProtoNote } from "@/components/ui";
+import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { byId } from "@/mock/exercises";
 
@@ -62,7 +62,7 @@ export default function RepBattlePage() {
                     const x = byId(id)!;
                     return (
                       <button key={id} aria-pressed={move === id} onClick={() => setMove(id)} className={cx("rounded-[var(--radius-card)] border p-2 text-left transition-colors", move === id ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-2")}>
-                        <PoseThumb start={x.start} end={x.end} primary={x.primary} secondary={x.secondary} className="aspect-[5/4] !rounded-[10px]" title={t.l(x.name)} />
+                        <ExerciseVisual e={x} mode="ghost" className="aspect-[5/4] !rounded-[10px]" />
                         <span className="mt-2 block text-sm font-medium leading-tight">{t.l(x.name).replace(/\s*\(.*\)/, "")}</span>
                       </button>
                     );
