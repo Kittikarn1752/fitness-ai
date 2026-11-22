@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Semantic design tokens — see Docs/VISUAL_DIRECTION.md §4
+   Components use ONLY these tokens (never raw hex).
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --surface-1: #121826;
+  --surface-2: #1a2233;
+  --surface-3: #222c40;
+  --line: #2a3448;
+  --fg: #f4f1ea;
+  --fg-2: #a9b0be;
+  --fg-3: #8a93a5;
+  --accent: #c6f432;
+  --on-accent: #0b0f17;
+  --accent-soft: rgb(198 244 50 / 0.12);
+  --accent-2: #a9b0be;
+  --hot: #c6f432;
+  --flame-core: #ffb020;
+  --flame-tip: #ff5a1f;
+  --flame: #ff7a1a;
+  --muscle-1: #ff6b4a;
+  --muscle-2: #ffb59e;
+  --figure: #46536b;
+  --figure-far: #2e3850;
+  --art-bg: #f7f6f2;
+  --art-line: #12232b;
+  --art-figure: #c9cdd3;
+  --art-figure-far: #a9aeb6;
+  --success: #3ddc97;
+  --warning: #ffc542;
+  --danger: #ff5c5c;
+  --focus: #c6f432;
+  --shadow: none;
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --glow: none;
+}
+
+[data-theme="wellness"] {
+  color-scheme: light;
+  --bg: #f6f8f7;
+  --surface-1: #ffffff;
+  --surface-2: #eef3f2;
+  --surface-3: #e3ecea;
+  --line: #dce5e3;
+  --fg: #12232b;
+  --fg-2: #4a5d66;
+  --fg-3: #5b6b73;
+  --accent: #0b7a7c;
+  --on-accent: #ffffff;
+  --accent-soft: #d6efee;
+  --accent-2: #2f6bbf;
+  --hot: #0b7a7c;
+  --flame-core: #f59e0b;
+  --flame-tip: #e0651a;
+  --flame: #e0651a;
+  --muscle-1: #e0573a;
+  --muscle-2: #f4b29f;
+  --figure: #c9d3d6;
+  --figure-far: #e1e7e8;
+  --art-bg: #ffffff;
+  --art-line: #12232b;
+  --art-figure: #c9cdd3;
+  --art-figure-far: #a9aeb6;
+  --success: #1f9d6b;
+  --warning: #b7791f;
+  --danger: #d64545;
+  --focus: #0b7a7c;
+  --shadow: 0 1px 2px rgb(18 35 43 / 0.06), 0 8px 24px rgb(18 35 43 / 0.08);
+  --edge: none;
+  --glow: none;
+}
+
+[data-theme="neon"] {
+  color-scheme: dark;
+  --bg: #0e0a1f;
+  --surface-1: #171230;
+  --surface-2: #211a42;
+  --surface-3: #2a2252;
+  --line: #2f2758;
+  --fg: #f5f3ff;
+  --fg-2: #b9b3d9;
+  --fg-3: #8a83ae;
+  --accent: #4c8dff;
+  --on-accent: #0e0a1f;
+  --accent-soft: rgb(76 141 255 / 0.16);
+  --accent-2: #8b5cf6;
+  --hot: #ff3ea5;
+  --flame-core: #ffb020;
+  --flame-tip: #ff3ea5;
+  --flame: #ff7a3d;
+  --muscle-1: #ff5c8a;
+  --muscle-2: #ffa8c2;
+  --figure: #4a4087;
+  --figure-far: #332a66;
+  --art-bg: #1d1740;
+  --art-line: #f5f3ff;
+  --art-figure: #6b62a8;
+  --art-figure-far: #4a4087;
+  --success: #3ddc97;
+  --warning: #ffc542;
+  --danger: #ff5c7a;
+  --focus: #4c8dff;
+  --shadow: none;
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --glow: 0 0 24px rgb(76 141 255 / 0.45);
+}
+
+@theme {
+  --breakpoint-sm: 37.5rem; /* 600px tablet */
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-hot: var(--hot);
+  --color-flame: var(--flame);
+  --color-muscle-1: var(--muscle-1);
+  --color-muscle-2: var(--muscle-2);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-art-bg: var(--art-bg);
+
+  --font-display: var(--font-kanit), var(--font-plex-thai), system-ui, sans-serif;
+  --font-sans: var(--font-plex-thai), var(--font-plex), system-ui, sans-serif;
+
+  --radius-chip: 8px;
+  --radius-btn: 12px;
+  --radius-card: 16px;
+  --radius-hero: 24px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------ */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-plex-thai), var(--font-plex), system-ui, sans-serif;
+  line-height: 1.65; /* Thai stacked vowels/tone marks need room */
+  font-feature-settings: "kern";
+}
+
+.font-display {
+  font-family: var(--font-kanit), var(--font-plex-thai), system-ui, sans-serif;
+  line-height: 1.25;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Surfaces */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow), var(--edge);
+}
+
+.overline {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+:lang(th) .overline {
+  /* never track or uppercase Thai */
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 13px;
+}
+
+/* Focus — always visible on keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Live glow: only Neon uses it, only on live elements */
+.live-glow {
+  box-shadow: var(--glow);
+}
+
+/* Motion */
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.03, 0.98) rotate(-1.5deg); }
+  60% { transform: scale(0.98, 1.03) rotate(1deg); }
+}
+.flame-flicker {
+  transform-origin: 50% 90%;
+  animation: flicker 2.4s var(--ease-out-soft) infinite;
+}
+@keyframes pose-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pose-b { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.pose-loop-a { animation: pose-a 2.4s steps(1, end) infinite; }
+.pose-loop-b { animation: pose-b 2.4s steps(1, end) infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 320ms var(--ease-out-soft) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .pose-loop-a { opacity: 1 !important; }
+  .pose-loop-b { opacity: 0 !important; }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+/* Hide scrollbar on horizontal chip rows while keeping scroll */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
