@@ -15,7 +15,17 @@ function GGlyph() {
   );
 }
 
-export function GoogleButton({ size = "lg", full = false }: { size?: "md" | "lg" | "xl"; full?: boolean }) {
+export function GoogleButton({
+  size = "lg",
+  full = false,
+  variant = "primary",
+  label,
+}: {
+  size?: "sm" | "md" | "lg" | "xl";
+  full?: boolean;
+  variant?: "primary" | "secondary";
+  label?: string;
+}) {
   const t = useT();
   const router = useRouter();
   const { prefs, set } = usePrefs();
@@ -23,9 +33,9 @@ export function GoogleButton({ size = "lg", full = false }: { size?: "md" | "lg"
 
   return (
     <>
-      <Button size={size} className={full ? "w-full" : undefined} onClick={() => setOpen(true)}>
-        <GGlyph />
-        {t("ดำเนินการต่อด้วย Google", "Continue with Google")}
+      <Button size={size} variant={variant} className={full ? "w-full" : undefined} onClick={() => setOpen(true)}>
+        {variant === "primary" && <GGlyph />}
+        {label ?? t("ดำเนินการต่อด้วย Google", "Continue with Google")}
       </Button>
       <Dialog
         open={open}
