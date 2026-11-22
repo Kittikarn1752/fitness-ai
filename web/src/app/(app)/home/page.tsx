@@ -15,8 +15,10 @@ import { DOW, DOW_SHORT, nextWorkout, orderDays, TODAY_DOW, todayDay, WEEK_NO } 
 function useGreeting() {
   const t = useT();
   const [h, setH] = useState<number | null>(null);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setH(new Date().getHours()), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setH(new Date().getHours());
+  }, []);
   if (h === null) return t("สวัสดี", "Hello");
   if (h < 12) return t("อรุณสวัสดิ์", "Good morning");
   if (h < 17) return t("สวัสดีตอนบ่าย", "Good afternoon");
