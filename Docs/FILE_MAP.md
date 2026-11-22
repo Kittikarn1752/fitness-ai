@@ -13,7 +13,7 @@ This is the intended documentation map. Update the source-code section after the
 | `Docs/references/` | Owner reference media + generated reference images (internal only) | Reviewing visual references |
 | `Docs/UX_SPEC.md` | Navigation, flows, responsive behavior | Design/UI work |
 | `Docs/ARCHITECTURE.md` | Data flow, auth, security boundaries | Backend/architecture work |
-| `Docs/RESEARCH.md` | Verified libraries, models, licenses, sources | Dependency/asset/model work |
+| `Docs/RESEARCH.md` | Verified libraries, models, licenses, sources; R-01 camera-model research plan + preliminary findings | Dependency/asset/model work, camera phase |
 | `Docs/TEST_PLAN.md` | Test matrix and results | Before/after implementation |
 | `.claude/skills/design-prototype/SKILL.md` | Prototype workflow | Stage 1 only |
 | `.claude/skills/repo-research/SKILL.md` | GitHub/dependency research | Research tasks |

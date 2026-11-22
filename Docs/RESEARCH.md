@@ -1,0 +1,60 @@
+# Research Log — Fitness AI
+
+> Rules (from `CLAUDE.md`): separate **verified facts**, **assumptions** and **recommendations**. Record source URL, checked date, license, intended use, limitations and decision. Nothing here is an approved dependency until it is logged in `Docs/DECISIONS.md`.
+
+---
+
+## R-01 · Exercise-detection models for camera tracking (FINAL PHASE — not started)
+
+**Status:** planned task, owner-requested 2026-11-22. **Do not execute until the camera phase is approved** (see `.claude/skills/pose-tracking/SKILL.md`). Preliminary desk research below was gathered on 2026-11-22 before the task was deferred. No model has been tested yet.
+
+### Task definition (owner's requirements)
+1. Find **more than 3** relevant GitHub repositories.
+2. Find AI models **trained specifically to recognise exercises**, not only skeleton/keypoint detectors.
+3. Compare **accuracy, speed, web compatibility and license**.
+4. Test the models on **Push-up, Squat, Plank and Bicep Curl**.
+5. Select the most suitable model, with reasons and test results.
+6. Record every repository selected for use in this file (`Docs/RESEARCH.md`).
+
+### Planned test method (proposal — refine when the phase starts)
+- **Bench:** a local browser page (Vite) running each web-capable model on the same video frames. Metrics: person-detected rate, key-joint visibility, ms/frame (CPU and GPU delegates), rep-count error against hand-counted ground truth, plank hold-detection rate, and per-frame classification accuracy for trained classifiers.
+- **Test media:** openly licensed clips (public domain or CC) and/or the owner's own consented recordings. Media stays out of git (`research/pose-bench/media/` is ignored).
+- **Exercises:** push-up (side view), squat (side/front), plank (side, timed hold), dumbbell bicep curl (front/side).
+- **Reporting:** exact model versions, devices and browsers, raw numbers, and failures. Never report a test that was not run.
+
+### Preliminary findings — verified from source pages on 2026-11-22 (not tested)
+| # | Repository / model | Type | Covers (PU / SQ / PL / BC) | Web? | License | Notes |
+|---|---|---|---|---|---|---|
+| 1 | [google-ai-edge MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker) | Generic pose (33 landmarks + world coords); lite/full/heavy | via rules | **Yes** (`@mediapipe/tasks-vision` 1.2.3, Apache-2.0) | Package Apache-2.0; model-card license not stated on the page | Strongest web candidate for the landmark layer. |
+| 2 | [tensorflow/tfjs-models pose-detection](https://github.com/tensorflow/tfjs-models/tree/master/pose-detection) | Generic pose: MoveNet, BlazePose, PoseNet | via rules | **Yes** (npm 2.1.3, Apache-2.0) | npm Apache-2.0 | Last npm publish 2023-10; maintenance risk. |
+| 3 | [prithivMLmods/Gym-Workout-Classifier-SigLIP2](https://huggingface.co/prithivMLmods/Gym-Workout-Classifier-SigLIP2) | **Trained** image classifier, 22 classes | ✓ / ✓ / ✓ / ✓ (barbell biceps curl, hammer curl) | Not directly (no ONNX; 372 MB safetensors) | Apache-2.0 | Reports accuracy 0.9638 on 9,687 samples (split unnamed). Classifies frames; it does not count reps. |
+| 4 | [RiccardoRiccio/Fitness-AI-Trainer…](https://github.com/RiccardoRiccio/Fitness-AI-Trainer-With-Automatic-Exercise-Recognition-and-Counting) ([paper](https://arxiv.org/abs/2411.11548)) | **Trained** BiLSTM on MediaPipe features (30-frame windows) | ✓ / ✓ / ✗ / ✓ (+ shoulder press) | No (Streamlit, Keras .h5) | **No license**, so it cannot be reused | Claims >99% test accuracy. Training data licenses not stated. Good reference design only. |
+| 5 | [quic/sense](https://github.com/quic/sense) | **Trained** video action recognition (80 fitness exercises; rep demo for squats, jumping jacks) | partial | No (PyTorch) | Code MIT; **weights evaluation-only** | Archived 2025-01-07. Not usable commercially. |
+| 6 | [ultralytics/ultralytics AI Gym](https://docs.ultralytics.com/guides/workouts-monitoring/) | YOLO pose + angle-based rep counting | ✓ / ✓ / ✗ / ? | No (Python) | **AGPL-3.0** (commercial use needs an Enterprise License) | Avoid unless the license is resolved. |
+| 7 | [leonardo-carnevalli/pose-rep-counter](https://github.com/leonardo-carnevalli/pose-rep-counter) | Rules + state machine on MediaPipe (client-side Next.js) | ✓ / ✓ / ✗ / ✓ | **Yes** | MIT | Closest architecture to ours. Tested only on synthetic fixtures. 0 stars, 7 commits. |
+| 8 | [yakupzengin/fitness-trainer-pose-estimation](https://github.com/yakupzengin/fitness-trainer-pose-estimation) | Rules (YAML-defined, 18 exercises) on MediaPipe | ✓ / ✓ / ✓ (duration) / ✓ | No (Flask backend) | MIT | Useful exercise-definition format. 114 stars. |
+| 9 | [MHanzala74/FormFit-AI](https://github.com/MHanzala74/FormFit-AI) | Rules on MediaPipe or YOLOv8-Pose | ✓ / ✓ / ✓ (timed) / ✓ | No (Streamlit) | MIT (YOLO backend AGPL) | Form-feedback rules reference. |
+| 10 | [studiousdoston/SpotMe](https://github.com/studiousdoston/SpotMe) | Peak-based counting + experimental 1D-CNN form classifier | ✓ / ✓ / ✗ / ✓ | No | MIT | Author's small tests: squat 12/12 exact, push-up 90% agreement. Form CNN 58–62%. |
+| 11 | [materight/RepNet-pytorch](https://github.com/materight/RepNet-pytorch) | **Trained** class-agnostic repetition counter (RepNet port) | counts any rep | No | No license shown | Interesting for counting. License blocks reuse. |
+| 12 | [open-mmlab/mmpose](https://github.com/open-mmlab/mmpose) / [Tau-J/rtmlib](https://github.com/Tau-J/rtmlib) | Generic pose (RTMPose, ONNX) | via rules | Possible via ONNX Runtime Web (unverified) | Apache-2.0 (some weights may be non-commercial, unverified) | Higher-accuracy alternative. Web path untested. |
+| 13 | [siddhantuniyal/exercise-detection](https://huggingface.co/siddhantuniyal/exercise-detection) | Trained ViT image classifier (4 classes) | ✓ / ✓ / ✗ / ✓ | No | Not stated | Self-reported accuracy 0.662. Pickle weights. Reject. |
+| 14 | [Google ML Kit pose classification guide](https://developers.google.com/ml-kit/vision/pose-detection/classifying-poses) | k-NN on landmarks + rep counting method | method | Method is portable | Docs | Official recipe for push-ups/squats. Needs a few hundred samples per class. |
+
+**Other relevant references:** the [exercise-recognition GitHub topic](https://github.com/topics/exercise-recognition) and the paper "Muscle Vision" ([arXiv 2203.12111](https://arxiv.org/pdf/2203.12111)).
+
+### Assumptions (unverified)
+- No ready-made model was found that is both **trained for exercise recognition** and **permissively licensed + web-ready**. The likely route is MediaPipe landmarks plus our own exercise layer (angle state machines, optionally a small classifier trained on licensed or consented data).
+- A browser-side classifier (e.g. SigLIP2 → ONNX → transformers.js) may be too heavy for phones. This needs measurement.
+
+### Recommendation (preliminary, pending tests)
+Use **MediaPipe Pose Landmarker (web)** as the landmark layer, with exercise-specific rule state machines for Push-up, Squat, Bicep Curl, and a hold detector for Plank. Evaluate a trained classifier only for automatic exercise *recognition*. Reject options with AGPL, evaluation-only or missing licenses.
+
+### Test media candidates (Wikimedia Commons; licenses from file pages, 2026-11-22)
+- Push-up: `Interval_Push-ups.webm` (CC BY-SA 4.0, Taco Fleur), `Conditioning_Drill-_Eight_Count_T_Push-Up.webm` (public domain, US Army)
+- Squat: `Kettlebell_Goblet_Squat.webm` (CC BY-SA 4.0), `Muscle_Strengthening_at_Home_-_Half_squat.webm` (public domain, CDC)
+- Bicep curl: `Muscle_Strengthening_at_Home_-_Bicep_Curls.webm` (public domain, CDC)
+- Plank: no single-person clip found; `Naval_Station_Rota_Navy_250_Plank_Challenge_(986473).webm` (public domain, group clip)
+- Note: bulk downloads from `upload.wikimedia.org` returned **HTTP 429** for a script User-Agent. Use a policy-compliant User-Agent or download manually.
+
+### Local state
+- `research/pose-bench/models/mediapipe/` holds pose_landmarker lite/full/heavy `.task` files (44 MB, from storage.googleapis.com, git-ignored). Nothing else has been downloaded or run.

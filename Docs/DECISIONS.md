@@ -34,6 +34,9 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - Three.js only for a justified 3D interaction.
 - RepDB exercise dataset subject to exact license/attribution verification.
 
+## Planned for camera phase (owner request 2026-11-22, not started)
+- Research task R-01 in `Docs/RESEARCH.md`: >3 GitHub repos, exercise-specific trained models, compare accuracy/speed/web/license, test on Push-up, Squat, Plank, Bicep Curl, select one with results.
+
 ## Pending owner decisions
 - Whether to `git init` the project folder and create the first checkpoint commit.
 - Approve visual prototype and design system.

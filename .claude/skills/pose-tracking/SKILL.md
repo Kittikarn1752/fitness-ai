@@ -2,6 +2,8 @@
 name: pose-tracking
 description: Research and implement browser-based exercise pose feedback. Use only in the final phase after explicit owner approval.
 ---
+> First step of this phase: complete research task **R-01** in `Docs/RESEARCH.md` (owner requirements, planned test method, preliminary findings).
+
 # Pose Tracking Skill — Final Phase Only
 
 ## Entry gate
