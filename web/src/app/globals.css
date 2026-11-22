@@ -177,7 +177,7 @@ body {
   box-shadow: var(--shadow), var(--edge);
 }
 
-.overline {
+.eyebrow {
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.08em;
@@ -185,7 +185,7 @@ body {
   font-weight: 600;
   color: var(--fg-2);
 }
-:lang(th) .overline {
+:lang(th) .eyebrow {
   /* never track or uppercase Thai */
   letter-spacing: 0;
   text-transform: none;

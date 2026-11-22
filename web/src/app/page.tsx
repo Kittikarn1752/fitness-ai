@@ -243,7 +243,7 @@ export default function Landing() {
 
         {/* HOW */}
         <section id="how" className="mx-auto max-w-[1280px] scroll-mt-20 px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
-          <p className="overline">{t("วิธีใช้งาน", "How it works")}</p>
+          <p className="eyebrow">{t("วิธีใช้งาน", "How it works")}</p>
           <h2 className="font-display mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
             {t("สามขั้น จากศูนย์ สู่ครั้งแรกที่ทำได้จริง", "Three steps from zero to your first real workout")}
           </h2>
@@ -264,7 +264,7 @@ export default function Landing() {
 
         {/* BENTO FEATURES */}
         <section id="features" className="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:px-8 lg:pb-32">
-          <p className="overline">{t("ฟีเจอร์", "Features")}</p>
+          <p className="eyebrow">{t("ฟีเจอร์", "Features")}</p>
           <h2 className="font-display mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
             {t("ทุกอย่างที่มือใหม่ต้องใช้ ไม่มีอะไรเกิน", "Everything a beginner needs. Nothing extra.")}
           </h2>
@@ -369,7 +369,7 @@ export default function Landing() {
           <div className="mx-auto max-w-[1280px] scroll-mt-20 px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
-                <p className="overline">{t("ธีม", "Themes")}</p>
+                <p className="eyebrow">{t("ธีม", "Themes")}</p>
                 <h2 className="font-display mt-3 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
                   {t("เลือกบรรยากาศที่ทำให้คุณอยากขยับ", "Pick the mood that gets you moving")}
                 </h2>

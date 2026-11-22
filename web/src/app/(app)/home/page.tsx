@@ -65,7 +65,7 @@ export default function Home() {
           >
             <div className="grid items-center gap-5 sm:grid-cols-[1fr_220px]">
               <div>
-                <p className="overline">{today.kind === "rest" ? t("วันนี้", "Today") : t("ท่าของวันนี้", "Today's move")}</p>
+                <p className="eyebrow">{today.kind === "rest" ? t("วันนี้", "Today") : t("ท่าของวันนี้", "Today's move")}</p>
                 <h2 id="today-h" className="font-display mt-2 text-3xl font-semibold sm:text-4xl">
                   {t.l(today.title)}
                 </h2>
