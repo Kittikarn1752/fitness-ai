@@ -75,3 +75,9 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE,
 - Strong fit for licence (commercial use allowed) and breadth; good as a candidate source for the library *catalogue* and supplementary motion loops.
 - Not safe to adopt wholesale for a beginner coaching app: unreviewed AI art may show poor form, provenance is incomplete, very new repo. Muscle data and instructions still need expert/source verification (same rule as our own content).
 - If adopted: curate a beginner subset, review every animation visually, recolour SVGs to theme tokens (white silhouettes disappear on Pure Wellness), keep our start/end + muscle-highlight cards for core moves, translate to Thai, preserve MIT/CC0 notices and upstream attribution.
+
+**Side-by-side evaluation (2026-11-22)** — page `/library/compare` in the prototype
+- 12 sample frame sets downloaded (36 SVG, 472 KB) into `web/public/flow-sample/` (git-ignored); scanned: no scripts, event handlers or external references. Rendered via `<img>` or CSS mask only.
+- Matches: 10 exact (goblet squat, push-up, kneeling push-up, biceps curl, DB RDL, one-arm bent-over row, seated DB shoulder press, DB lateral raise, DB rear lunge, low glute bridge); 2 closest only (plain plank → "front plank with twist"; DB floor press → "kettlebell one arm floor press"); no plain bodyweight squat found.
+- Observations: Flow figures look more realistic/anatomical and animate more smoothly (3 frames) than our parametric figures; recolouring via CSS mask to theme tokens works. They lack muscle highlighting and labelled start/end frames; some variants differ from our exercise (row without bench, plank with twist).
+- Not done: frame-by-frame form review by a qualified person; full-catalogue scan.
