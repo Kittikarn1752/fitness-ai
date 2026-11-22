@@ -247,6 +247,7 @@ dialog::backdrop {
   content: "";
   pointer-events: none;
   position: absolute;
+  z-index: -1; /* stays behind content (parent uses `isolate`) so buttons keep true colour */
   inset: 0;
   opacity: 0.06;
   mix-blend-mode: overlay;

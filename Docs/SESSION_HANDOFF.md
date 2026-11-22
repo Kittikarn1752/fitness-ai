@@ -3,43 +3,36 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
-Stage 0 audit done → **visual direction + reference-prompt package APPROVED (2026-11-22).** Owner generates reference images next. Stage 1 prototype not started.
+**Stage 1 clickable prototype built (2026-11-22) — awaiting owner design review/approval.** No production systems exist.
 
-## Communication
-Reply to the owner in **Thai**. Docs and image prompts stay in English.
+## Communication & design direction
+- Reply to the owner in **Thai**. Docs and image prompts stay in English.
+- Owner gave **design freedom**: reference images are loose inspiration only. Aim for world-class, competition-level polish (owner asked for the landing page to be redone at that level — done).
 
-## Current state (2026-11-22)
-- Repository contains docs and skills only; no application code, no package manifest.
-- Folder is **not a Git repository** yet. No `git init` without owner OK.
-- Created `Docs/VISUAL_DIRECTION.md` (concept "Calm Power", 3-theme token table, type/spacing/grid, nav, motion, states, a11y, open decisions).
-- Created `Docs/REFERENCE_GENERATION_PROMPTS.md` (~45 standalone image prompts: style tiles, component states, 10 screens × desktop/mobile (+tablet for Dashboard, Library, Session), Pure Wellness and Neon Energy variations, comparison board, 8 dumbbell exercise cards + master style sheet).
-- No images generated (no approved image tool).
+## Current state
+- Git repo initialised on `main` (local only, **no remote, nothing pushed**). Commits: docs → slices 1–5 → slice 6 polish/docs.
+- Prototype in `web/` (Next.js 16.4.6, React 19.3, Tailwind 4.3). Run: `npm --prefix web run dev` → http://localhost:3000. Details: `web/README.md`.
+- Screens: landing, onboarding (7 steps), dashboard (+ first-login tour), weekly plan (edit/swap/regenerate), library (body-map filter), exercise detail, guided session (+ summary), quests & flame, leaderboard, games (Rep Battle playable; Bingo/Endurance as "not approved" previews), coach (sample chat), nutrition, settings.
+- 3 themes via semantic tokens; TH default / EN; prefs persisted in localStorage (mock).
+- Exercise art: original parametric SVG figures (13 exercises), consistent style, muscle tinting.
+- Camera research task R-01 recorded in `Docs/RESEARCH.md` (deferred to final phase; preliminary findings only, nothing tested).
 
-## Known gaps
-- The dumbbell exercise reference image and the workout-session video are **not in the workspace**. Owner should save the image as `Docs/references/exercise-sheet-reference.jpg` (and the video alongside it if wanted).
-- The owner's screen list excluded Onboarding, Nutrition and Games hub (all in the brief). Prompts for them are not written yet; add only on request.
-- Font licences (Kanit, IBM Plex Sans Thai) and colour contrast are unverified estimates.
+## Last verified checks (2026-11-22)
+- `npx tsc --noEmit` ✅ · `npx eslint src` ✅ · `npx next build` ✅ (16 routes)
+- Manual in built-in browser: sign-in → onboarding → dashboard; plan; library; exercise detail; session work→rest; quests; leaderboard; rep battle setup; coach; settings.
+- Viewports checked: 1440×900, 768×1024 (Wellness), 375×812 (landing, home, session). Themes checked: Obsidian, Wellness, Neon.
+- **Not tested:** automated unit/e2e tests (none written), screen-reader pass, full keyboard-only walkthrough of every screen, real devices/Safari, colour-contrast tooling, reduced-motion visual check. Session end-and-save → summary was checked manually.
 
-## Approved decisions
-See `Docs/DECISIONS.md`.
+## Known limitations / dev notes
+- Auth gate is UI-only (prototype). Real auth + RLS required later.
+- Exercise text, cues, sets/reps are sample content pending credible-source verification; tutorial links/sources shown as "pending verification".
+- Next 16 dev logs an "instant navigation validation" console error for client-gated `(app)` routes — dev-only insight, harmless for the prototype.
+- Landing hero uses product illustration instead of photography (no licensed photo yet).
 
 ## Blockers / owner decisions
-1. Whether to `git init` and make the first checkpoint commit.
-2. Approve/reject proposed games separately before development.
-
-## Reference images
-Owner stopped generating after 9 images (2026-11-22). Review notes are in `Docs/references/README.md`. Remaining screens get designed directly in the prototype.
-
-## Stage 1 plan (proposed 2026-11-22, awaiting approval)
-- Stack (npm view 2026-11-22): Next.js 16.4.6, React 19.3.1, Tailwind 4.3.5, lucide-react 1.77.0. TypeScript is whatever create-next-app pins (TS 7.0.2 is latest; verify compatibility). Fonts Kanit + IBM Plex Sans Thai via next/font. No backend; mock data in `src/mock/`.
-- Slices: (1) git init, scaffold, tokens/3 themes, TH/EN, app shell, landing; (2) mock sign-in, onboarding, dashboard, plan; (3) library, exercise detail, original SVG pose system; (4) session timer/rest/+20s/skip/pause/summary; (5) quests/flame, leaderboard, games hub (Rep Battle + 2 "not approved" previews), coach, nutrition, settings; (6) responsive/a11y pass, docs, commit.
-- Node v24.22.0, npm 11.19.1 and git 2.56 are available.
+1. Review the prototype and approve or request design changes.
+2. Approve/reject Workout Bingo and Endurance Survival (currently preview-only).
+3. Whether to create a GitHub remote and push (needs explicit request + auth).
 
 ## Exact next action
-Get owner approval of the Stage 1 plan (including `git init`), then build slice 1.
-
-## Files changed in last session
-- `Docs/VISUAL_DIRECTION.md` (new)
-- `Docs/REFERENCE_GENERATION_PROMPTS.md` (new)
-- `Docs/references/README.md` (new)
-- `Docs/SESSION_HANDOFF.md`, `Docs/DECISIONS.md`, `Docs/FILE_MAP.md`
+Collect owner feedback on the prototype → apply revisions → on approval write `Docs/UX_SPEC.md` from the built tokens/screens, then Stage 2 (architecture, research, test plan).

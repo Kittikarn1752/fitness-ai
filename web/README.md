@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fitness AI — Stage 1 clickable prototype
 
-## Getting Started
+Design prototype only. **All data is mock data** stored in this browser (`localStorage`). There is no real auth, database, Gemini call, camera, or real leaderboard.
 
-First, run the development server:
-
+## Run
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd web
+npm install
+npm run dev        # http://localhost:3000
 ```
+Checks: `npx tsc --noEmit`, `npm run lint`, `npx next build`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Try it
+1. `/` landing → "Continue with Google" → **Continue as demo user** (mock sign-in).
+2. Onboarding (7 steps) → dashboard with a first-login tour.
+3. Plan (edit/swap/regenerate), Library (body-map filter), exercise detail, Start workout (timer, rest +20s, skip, pause, summary).
+4. Challenges (quests & flame, leaderboard, Rep Battle), Coach (sample chat), Food ideas, Settings (theme, language, equipment, privacy).
+- Reset the prototype: Settings → Delete account (clears local mock data).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack (checked 2026-11-22)
+Next.js 16.4.6 · React 19.3 · Tailwind CSS 4.3 · TypeScript 5 · lucide-react 1.77.0 (ISC) · fonts Kanit + IBM Plex Sans Thai via `next/font` (licence verification pending in `Docs/RESEARCH.md`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Structure
+- `src/app/page.tsx` — public landing
+- `src/app/onboarding`, `src/app/session` — full-screen flows
+- `src/app/(app)/*` — signed-in screens inside the responsive shell (prototype gate only — not a security boundary)
+- `src/components/` — `ui` primitives, `art` (flame, rest ring, equipment glyphs), `pose` (parametric SVG exercise figures), `bodymap`, `shell`, `quest`, `signin`
+- `src/lib/` — `prefs` (mock persisted state), `i18n` (inline TH/EN pairs)
+- `src/mock/` — exercises, plan generator, quests, profile constants (sample content, pending source verification)

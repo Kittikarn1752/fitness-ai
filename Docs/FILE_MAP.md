@@ -21,5 +21,17 @@ This is the intended documentation map. Update the source-code section after the
 | `.claude/skills/pose-tracking/SKILL.md` | Camera pose tracking | Final camera phase only |
 | `.claude/skills/release-github/SKILL.md` | Git checkpoints and publishing | Release/push tasks |
 
-## Source code map
-Not defined yet. Claude must inspect the actual repository and fill this section with exact paths. Do not invent directories before the scaffold exists.
+## Source code map (Stage 1 prototype, 2026-11-22)
+| Path | Purpose |
+|---|---|
+| `web/` | Next.js 16 prototype app (run: `npm --prefix web run dev`, see `web/README.md`) |
+| `web/src/app/page.tsx` | Public landing / showcase |
+| `web/src/app/onboarding/` | 7-step onboarding wizard |
+| `web/src/app/session/` | Full-screen guided workout session + summary |
+| `web/src/app/(app)/` | Signed-in screens: `home`, `plan`, `library`, `library/[id]`, `challenges` (+`leaderboard`, `rep-battle`), `coach`, `nutrition`, `settings`; `layout.tsx` = prototype gate + shell |
+| `web/src/components/` | `ui` primitives, `art` (flame/ring/glyphs), `pose` (SVG figures), `bodymap`, `shell` (nav), `quest`, `signin`, `challenges-nav` |
+| `web/src/lib/` | `prefs.tsx` (mock persisted state + pre-paint theme script), `i18n.ts` (TH/EN pairs) |
+| `web/src/mock/` | Mock exercises, plan generator, quests/streak, profile constants |
+| `web/src/app/globals.css` | Semantic tokens for the 3 themes + cinematic utilities |
+| `research/pose-bench/` | Camera-phase research bench (models/media git-ignored) |
+| `.claude/launch.json` | Preview config (`prototype`, port 3000) |

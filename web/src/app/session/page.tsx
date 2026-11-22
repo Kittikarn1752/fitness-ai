@@ -12,7 +12,7 @@ import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, repsLabel, type Exercise } from "@/mock/exercises";
 import { TODAY_DOW } from "@/mock/plan";
-import { STREAK_DAYS } from "@/mock/quests";
+import { flameState, QUEST_TASKS, STREAK_DAYS } from "@/mock/quests";
 
 type Phase = "work" | "rest" | "done";
 type State = {
@@ -179,22 +179,27 @@ function SessionInner() {
   /* ------------------------------ SUMMARY ------------------------------ */
   if (s.phase === "done") {
     const complete = s.setsDone >= totalSets;
+    const lit = flameState(prefs.questDone) === "lit";
+    const questLeft = QUEST_TASKS.filter((q) => !prefs.questDone.includes(q.id)).length;
+    const moves = Math.max(0, Math.min(s.ex + 1, list.length) - s.skipped.length);
     return (
       <main id="main" className="grain relative isolate grid min-h-dvh place-items-center px-4 py-10">
         <div aria-hidden className="spotlight absolute inset-0 -z-10" />
         <div className="rise w-full max-w-lg text-center">
-          <Flame size={88} className="mx-auto" state={s.setsDone > 0 ? "lit" : "ember"} />
+          <Flame size={88} className="mx-auto" state={lit ? "lit" : "ember"} />
           <h1 className="font-display mt-6 text-4xl font-semibold sm:text-5xl">
             {complete ? t("เยี่ยมมาก! ครบทุกเซ็ต", "Brilliant — every set done!") : t("จบแล้ว ทำได้ดีมาก", "Session ended — nice work")}
           </h1>
           <p className="mt-3 text-fg-2">
-            {t(`ไฟของวันนี้ลุกแล้ว · สตรีค ${STREAK_DAYS + 1} วัน`, `Today's flame is lit · ${STREAK_DAYS + 1}-day streak`)}
+            {lit
+              ? t(`ไฟของวันนี้ลุกแล้ว · สตรีค ${STREAK_DAYS + 1} วัน`, `Today's flame is lit · ${STREAK_DAYS + 1}-day streak`)
+              : t(`เควสออกกำลังกายเสร็จแล้ว · เหลืออีก ${questLeft} ข้อเพื่อจุดไฟวันนี้`, `Workout quest done · ${questLeft} more to light today's flame`)}
           </p>
           <dl className="mt-8 grid grid-cols-3 gap-3">
             {[
               [t("เวลา", "Time"), fmt(s.elapsed)],
               [t("เซ็ต", "Sets"), `${s.setsDone}/${totalSets}`],
-              [t("ท่า", "Moves"), `${list.length - s.skipped.length}/${list.length}`],
+              [t("ท่า", "Moves"), `${moves}/${list.length}`],
             ].map(([k, v]) => (
               <div key={k} className="card p-4">
                 <dt className="text-xs text-fg-2">{k}</dt>
@@ -251,7 +256,7 @@ function SessionInner() {
         {s.phase === "work" ? (
           <>
             <div className="card relative overflow-hidden p-2 sm:p-3">
-              <PoseThumb start={cur.start} end={cur.end} primary={cur.primary} secondary={cur.secondary} prop={cur.prop} loop={!s.paused} className="aspect-[5/4] lg:aspect-[4/3]" title={t.l(cur.name)} />
+              <PoseThumb start={cur.start} end={cur.end} primary={cur.primary} secondary={cur.secondary} prop={cur.prop} loop={!s.paused} className="aspect-[4/3]" title={t.l(cur.name)} />
               <span className="absolute left-5 top-5 rounded-full bg-[var(--art-line)] px-3 py-1 text-xs font-semibold text-[var(--art-bg)]">
                 {t(`ท่าที่ ${s.ex + 1} จาก ${list.length}`, `Exercise ${s.ex + 1} of ${list.length}`)}
               </span>

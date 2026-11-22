@@ -169,7 +169,7 @@ export default function Home() {
       </div>
 
       {showTour && (
-        <div role="dialog" aria-modal="false" aria-labelledby="tour-h" className="card rise fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md p-5 shadow-2xl sm:bottom-8">
+        <div role="dialog" aria-modal="false" aria-labelledby="tour-h" className="card rise fixed inset-x-4 top-20 z-40 mx-auto max-w-md p-5 shadow-2xl sm:bottom-8 sm:top-auto">
           <p className="text-xs text-fg-2">
             {t("แนะนำการใช้งาน", "Quick tour")} · <span className="tabular">{tour + 1}/3</span>
           </p>
