@@ -1,0 +1,28 @@
+# dependencies / builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# research bench: downloaded models and test media are NOT committed (license/provenance)
+research/pose-bench/models/
+research/pose-bench/media/
+research/pose-bench/results/raw/
+
+# camera footage / private data
+*.mov
+recordings/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

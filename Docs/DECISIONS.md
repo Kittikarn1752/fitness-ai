@@ -1,0 +1,41 @@
+# Decisions and Approval Log
+
+## Approved by owner (initial brief)
+- Thai is the default language; English is also supported.
+- Google sign-in is required before accessing the private app; signed-out users see a showcase.
+- Onboarding collects goals, body/profile basics, baseline, injury/limitations, schedule, target muscles (multi-select), and equipment.
+- Equipment is chosen during first onboarding and can be edited later.
+- Automatic plan generation and manual plan editing are both required.
+- Exercise visuals, explanations, verified tutorial links, and source attribution are required.
+- Workout session timer, rest countdown, adjustable rest, and skip/next controls are required.
+- Gemini API key belongs to the owner and must be protected server-side.
+- Daily quests, flame/streak, leaderboard, and Rep Battle are required.
+- Camera tracking is deferred to the final development phase.
+- Responsive support for phone, tablet, desktop.
+- Three themes: Obsidian Performance (recommended default), Pure Wellness, Neon Energy.
+- First-stage deliverable is a visual prototype for review before implementation.
+
+## Approved by owner — visual direction (2026-11-22)
+Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS.md` as written:
+- Visual concept "Calm Power" and the three-theme semantic token table.
+- Font pairing Kanit (display) + IBM Plex Sans Thai (body) — **still subject to licence verification in `Docs/RESEARCH.md` before shipping**.
+- Phone navigation: 5 tabs (Home · Plan · Library · Challenges · Coach); Challenges groups Daily Quests, Leaderboard, Rep Battle; Profile via avatar.
+- Landing hero uses cinematic photography of fictional everyday people (generated/licensed assets only after rights check).
+- Prompt package covers the 10 requested screens only; no Onboarding/Nutrition/Games-hub prompts for now.
+- Colour contrast values remain estimates until verified in `Docs/UX_SPEC.md`.
+
+## Proposed — approval required
+- Workout Bingo.
+- Endurance Survival.
+- Any extra features not explicitly included in the product brief.
+
+## Technical candidates — not frozen
+- Next.js + TypeScript, Tailwind CSS, Supabase, Gemini server-side, MediaPipe Pose Landmarker in final phase.
+- Three.js only for a justified 3D interaction.
+- RepDB exercise dataset subject to exact license/attribution verification.
+
+## Pending owner decisions
+- Whether to `git init` the project folder and create the first checkpoint commit.
+- Approve visual prototype and design system.
+- Approve whether Workout Bingo and/or Endurance Survival should be implemented.
+- Approve final architecture and hosting after research and cost review.
