@@ -58,3 +58,20 @@ Use **MediaPipe Pose Landmarker (web)** as the landmark layer, with exercise-spe
 
 ### Local state
 - `research/pose-bench/models/mediapipe/` holds pose_landmarker lite/full/heavy `.task` files (44 MB, from storage.googleapis.com, git-ignored). Nothing else has been downloaded or run.
+
+---
+
+## R-02 · ozansozuozgit/flow-exercise-dataset (owner suggestion, checked 2026-11-22)
+Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE, ARTWORK-LICENSE, NOTICE.md, data files).
+
+**Verified facts**
+- Licences: code + data MIT (upstream: hasaneyldrm/exercises-dataset, attribution must be kept); custom SVG artwork CC0-1.0 with "no warranty or third-party rights clearance". Upstream GIFs/images are NOT included and not licensed.
+- Content: 1,324 exercises (1,257 animated, 67 text-only); fields id, name, bodyPart, equipment, target, secondaryMuscles, movementPattern, instructions. No difficulty field. English only.
+- Media: 3 SVG frames per exercise, looped [0,1,2,1]; flat warm-white silhouettes (#F4F2ED); frames not labelled start/end; no muscle highlighting.
+- Provenance: artwork generated with OpenAI Image Gen, then silhouette-processed and vectorised; only 13 of 1,257 prompts retained; repo states no proven clean-room origin, no professional form review, and frames "may … show imperfect form". Muscle labels "have not received a full professional review".
+- Activity: 9 stars, 2 commits, "preview release".
+
+**Assessment (recommendation, pending owner decision)**
+- Strong fit for licence (commercial use allowed) and breadth; good as a candidate source for the library *catalogue* and supplementary motion loops.
+- Not safe to adopt wholesale for a beginner coaching app: unreviewed AI art may show poor form, provenance is incomplete, very new repo. Muscle data and instructions still need expert/source verification (same rule as our own content).
+- If adopted: curate a beginner subset, review every animation visually, recolour SVGs to theme tokens (white silhouettes disappear on Pure Wellness), keep our start/end + muscle-highlight cards for core moves, translate to Thai, preserve MIT/CC0 notices and upstream attribution.
