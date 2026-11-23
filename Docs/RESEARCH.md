@@ -94,3 +94,17 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE,
 
 Assumptions: both run client-side only and add modest bundle weight (not measured yet). Rejected for now: GSAP (free but not OSI-licensed; Motion covers our needs), Three.js (CLAUDE.md: avoid without a justified 3D need).
 Decision: adopt Motion + Lenis for the prototype (owner asked for "the best tools"); measure bundle/perf before production.
+
+---
+
+## R-04 · Stage 2 stack and Gemini terms (checked 2026-11-23)
+**npm registry (version · licence · last publish):** @supabase/supabase-js 2.119.2 · MIT · 2026-11-19; @supabase/ssr 0.12.7 · MIT · 2026-09-08; supabase (CLI) 3.3.0 · MIT · 2026-11-23; @google/genai 3.6.1 · Apache-2.0 · 2026-11-18; zod 4.6.7 · MIT · 2026-10-12; vitest 5.1.1 · MIT · 2026-11-18; @playwright/test 1.65.1 · Apache-2.0 · 2026-11-23; @testing-library/react 16.3.3 · MIT · 2026-08-27; @axe-core/playwright 4.14.0 · MPL-2.0 · 2026-11-19.
+
+**Gemini (official pages; ai.google.dev now redirects to aistudio.google.com/docs/…):**
+- Terms (effective 2026-03-23): unpaid services' content may be used to improve Google products and be read by human reviewers; "Do not submit sensitive, confidential, or personal information to the Unpaid Services." Paid services (Cloud project with active billing) are not used for product improvement (logged for a limited time for abuse detection). Users must be **18+**; apps must not be directed at / likely accessed by under-18s. EEA/CH/UK users: paid services only.
+- Models page: stable fast/low-cost IDs include `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash`; page recommends latest models for new projects.
+- Pricing page (partly verified): `gemini-3.5-flash-lite` paid $0.30 / 1M input tokens, $2.50 / 1M output; free tier exists but "Used to improve our products: Yes".
+- Third-party blogs disagreed on several figures — official pages take precedence; re-check before launch.
+
+**Recommendation:** paid tier for any real user data; default model `gemini-3.5-flash-lite` via `GEMINI_MODEL`; app restricted to 18+ (owner decision).
+**Assumption needing legal review:** Thailand PDPA treats health data (injury notes, body metrics) as sensitive personal data requiring explicit consent.

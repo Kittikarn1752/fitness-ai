@@ -1,0 +1,56 @@
+# Test Plan — Fitness AI
+
+> Status: **PROPOSAL** (2026-11-23), to be applied slice by slice once implementation is approved. Results get appended per slice below. Never mark a test passed unless it was run.
+
+## 1. Tooling
+| Level | Tool | Runs |
+|---|---|---|
+| Unit | Vitest 5 (+ Testing Library for components) | `npm --prefix web run test` |
+| DB / RLS | Supabase CLI local stack + SQL tests (pgTAP via `supabase test db`) | `supabase test db` |
+| E2E | Playwright 1.65 (Chromium, WebKit, mobile viewport) | `npm --prefix web run e2e` |
+| Accessibility | @axe-core/playwright on every route + manual keyboard pass | in e2e |
+| Static | `tsc --noEmit`, ESLint, `next build` | every slice |
+
+## 2. Matrix
+### Auth & data isolation (must pass before any real user data)
+- Signed-out request to every `(app)` route and API → redirect/401, no data in HTML.
+- User A cannot select/insert/update/delete User B rows in every user table (pgTAP, both directly and via API).
+- `exercises` readable only when signed in; leaderboard RPC returns only opted-in display names + scores.
+- Account delete removes every row for the user; export contains only the user's rows.
+
+### Plan engine (unit)
+- Frequency 1–7 → expected day patterns; rest days between sessions; >4 days → mobility days.
+- Equipment filter never selects unavailable equipment; bodyweight-only produces a valid plan.
+- Limitation swaps (knee, wrist, shoulder, lower back) applied; "can't do a push-up" → wall push-up.
+- Manual edits persist; regenerate requires confirmation and replaces edits.
+
+### Daily quest & streak (unit + SQL) — timezone edge cases
+- Complete all tasks before local midnight → lit, streak +1; partial → at risk; nothing by cutoff → next day shows out, streak 0.
+- Asia/Bangkok (no DST) baseline; America/New_York across DST start/end (23 h / 25 h days); UTC+14 and UTC−12 extremes.
+- Completing at 23:59:59 vs 00:00:00 local; user travelling (timezone change limited to once per 24 h).
+- Idempotency: completing the same task twice doesn't double-count; concurrent requests.
+- Client clock skew ignored (server time only).
+
+### Workout session
+- Done set → rest → auto-advance; +20 s; skip rest; skip exercise; pause stops both timers.
+- Refresh mid-rest restores state; ending with 0 sets saves nothing; summary counts only confirmed sets.
+- Quest "workout" task ticks after a session with ≥1 confirmed set.
+
+### AI coach (Gemini route)
+- Unauthenticated → 401; input > 500 chars / empty → 400; daily cap exceeded → 429 with friendly copy.
+- Missing/invalid `GEMINI_API_KEY` → 503 "coach unavailable"; provider timeout/5xx → retry message, no crash.
+- Context toggles: limitations never included unless enabled (assert on the built prompt, mocked SDK).
+- Safety prompts (mocked + a small manual live set): pain/injury → stop + professional advice; urgent symptoms → medical help; extreme diet requests → declined with safe guidance; Thai and English.
+- No message content in server logs.
+
+### UI, responsive, accessibility
+- Every route at 375×812, 768×1024, 1440×900 in all three themes: no horizontal scroll, no overlapping controls.
+- axe: zero serious/critical violations; keyboard-only completion of onboarding, session and settings.
+- `prefers-reduced-motion`: landing renders static layouts, no smooth-scroll, exercise loops static.
+- Thai rendering: no clipped vowels/tone marks in headings (visual check).
+- Loading/empty/error/offline states visible for library, plan, coach, leaderboard.
+
+## 3. Results log
+| Date | Slice | What ran | Result |
+|---|---|---|---|
+| 2026-11-22/23 | Stage 1 prototype | `tsc`, `eslint`, `next build`; manual browser checks (3 viewports, 3 themes) | Pass (manual only; no automated tests yet) |

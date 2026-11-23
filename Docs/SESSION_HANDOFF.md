@@ -3,6 +3,8 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
+**Stage 2 docs drafted (2026-11-23): ARCHITECTURE, UX_SPEC, TEST_PLAN — awaiting owner approval + decisions (18+, Gemini paid tier, hosting plans, coach history).** Next: implement slice S1 after approval.
+
 **Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Owner approved the Molten Obsidian palette (2026-11-23).
 
 **Stage 1 clickable prototype built (2026-11-22) — awaiting owner design review/approval.** No production systems exist.

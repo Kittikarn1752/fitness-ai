@@ -52,7 +52,15 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 ## Planned for camera phase (owner request 2026-11-22, not started)
 - Research task R-01 in `Docs/RESEARCH.md`: >3 GitHub repos, exercise-specific trained models, compare accuracy/speed/web/license, test on Push-up, Squat, Plank, Bicep Curl, select one with results.
 
+## Stage 2 — proposed, awaiting owner approval (2026-11-23)
+- Architecture `Docs/ARCHITECTURE.md`, UX spec `Docs/UX_SPEC.md`, test plan `Docs/TEST_PLAN.md`.
+- Stack: Next.js 16 + Supabase (Postgres/Auth/RLS, Google OAuth, region Singapore) + Gemini via server route + Vercel hosting.
+
 ## Pending owner decisions
 - Approve visual prototype and design system.
 - Approve whether Workout Bingo and/or Endurance Survival should be implemented.
 - Approve final architecture and hosting after research and cost review.
+- **Age 18+ for the whole app** (Gemini API terms require 18+ users).
+- **Gemini paid tier** (Cloud billing) before real users — free tier content may be used by Google and human-reviewed.
+- Hosting plans/costs: Vercel (Hobby is personal/non-commercial) and Supabase (free projects pause when idle) — choose plans.
+- Coach message history: store server-side with retention, or keep only in the browser.
