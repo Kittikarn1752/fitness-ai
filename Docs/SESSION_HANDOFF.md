@@ -3,6 +3,8 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
+**Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Awaiting owner review.
+
 **Stage 1 clickable prototype built (2026-11-22) — awaiting owner design review/approval.** No production systems exist.
 
 ## Communication & design direction
@@ -24,6 +26,8 @@
 - **Not tested:** automated unit/e2e tests (none written), screen-reader pass, full keyboard-only walkthrough of every screen, real devices/Safari, colour-contrast tooling, reduced-motion visual check. Session end-and-save → summary was checked manually.
 
 ## Known limitations / dev notes
+- Append `?static` to any URL to skip Motion animations (used for screenshots when the browser pane is hidden — hidden panes throttle requestAnimationFrame).
+- Design references + quality bar live in `CLAUDE.md` ("Design quality bar") and `Docs/VISUAL_DIRECTION.md` §16.
 - Auth gate is UI-only (prototype). Real auth + RLS required later.
 - Exercise text, cues, sets/reps are sample content pending credible-source verification; tutorial links/sources shown as "pending verification".
 - Next 16 dev logs an "instant navigation validation" console error for client-gated `(app)` routes — dev-only insight, harmless for the prototype.

@@ -221,8 +221,14 @@ function SessionInner() {
   const progressIdx = list.slice(0, s.ex).reduce((a, e) => a + e.sets, 0) + (s.set - 1);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col">
       <p aria-live="polite" className="sr-only">{announce}</p>
+      {/* phase-reactive light: warm key light while working, cool calm light while resting */}
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 -z-10">
+        <div className={cx("absolute inset-0 transition-opacity duration-1000", s.phase === "work" ? "opacity-100" : "opacity-0")} style={{ background: "radial-gradient(60% 65% at 30% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%)" }} />
+        <div className={cx("absolute inset-0 transition-opacity duration-1000", s.phase === "rest" ? "opacity-100" : "opacity-0")} style={{ background: "radial-gradient(60% 65% at 65% 45%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%)" }} />
+        <div className="vignette absolute inset-0" />
+      </div>
 
       {/* Top bar */}
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-sm">
@@ -256,7 +262,7 @@ function SessionInner() {
         {s.phase === "work" ? (
           <>
             <div className="card relative overflow-hidden p-2 sm:p-3">
-              <ExerciseVisual e={cur} mode="loop" playing={!s.paused} map className="aspect-[4/3]" />
+              <ExerciseVisual e={cur} mode="loop" playing={!s.paused} map className="aspect-[4/3] [filter:drop-shadow(0_0_22px_color-mix(in_srgb,var(--accent)_25%,transparent))]" />
               <span className="absolute left-5 top-5 rounded-full bg-[var(--art-line)] px-3 py-1 text-xs font-semibold text-[var(--art-bg)]">
                 {t(`ท่าที่ ${s.ex + 1} จาก ${list.length}`, `Exercise ${s.ex + 1} of ${list.length}`)}
               </span>
@@ -278,8 +284,8 @@ function SessionInner() {
                   <RestRing remaining={s.holdLeft ?? cur.holdSec ?? 30} total={cur.holdSec ?? 30} size={180} label={t("ค้างไว้", "Hold")} live={s.holdLeft !== null && !s.paused} />
                 </div>
               ) : (
-                <p className="tabular font-display text-7xl font-semibold leading-none sm:text-8xl">
-                  {cur.reps}
+                <p className="tabular font-display text-8xl font-semibold leading-none sm:text-9xl">
+                  <span className="text-molten">{cur.reps}</span>
                   <span className="ml-3 text-2xl font-normal text-fg-2">{cur.perSide ? t("ครั้ง/ข้าง", "each side") : t("ครั้ง", "reps")}</span>
                 </p>
               )}

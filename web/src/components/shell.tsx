@@ -76,11 +76,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { prefs } = usePrefs();
 
   return (
-    <div className="min-h-dvh sm:pl-[72px] lg:pl-[248px]">
+    <div className="relative isolate min-h-dvh sm:pl-[72px] lg:pl-[248px]">
+      {/* ambient cinematic light behind every app screen */}
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 -z-10">
+        <div className="spotlight absolute inset-0 opacity-60" />
+        <div className="vignette absolute inset-0" />
+      </div>
       {/* Desktop sidebar (≥1024) / tablet rail (600–1023) */}
       <nav
         aria-label={t("เมนูหลัก", "Main")}
-        className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col border-r border-line bg-surface-1 sm:flex lg:w-[248px]"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col border-r border-line bg-surface-1/80 backdrop-blur-xl sm:flex lg:w-[248px]"
       >
         <div className="flex h-16 items-center justify-center lg:justify-start lg:px-6">
           <Link href="/home" aria-label="Fitness AI">
@@ -105,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     on ? "bg-surface-2 text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg",
                   )}
                 >
-                  {on && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-accent lg:hidden" />}
+                  {on && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--accent)]" />}
                   <Icon className="size-[22px]" strokeWidth={on ? 2.25 : 1.75} aria-hidden />
                   <span>{t(th, en)}</span>
                 </Link>

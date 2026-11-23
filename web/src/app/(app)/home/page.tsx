@@ -7,6 +7,7 @@ import { EquipmentIcon } from "@/components/art";
 import { QuestCard, usePlan } from "@/components/quest";
 import { Button, ButtonLink, cx } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
+import { Embers, SpotlightCard, WordReveal } from "@/components/cinema";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, GROUP_LABEL } from "@/mock/exercises";
@@ -53,46 +54,51 @@ export default function Home() {
         <p className="text-fg-2">
           {t.l(DOW[TODAY_DOW])} · {t(`สัปดาห์ที่ ${WEEK_NO}`, `Week ${WEEK_NO}`)}
         </p>
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">
-          {greet}, {prefs.locale === "th" ? prefs.profile.name : prefs.profile.displayName}
+        <h1 className="font-display text-3xl font-semibold sm:text-5xl">
+          <WordReveal key={greet} text={`${greet}, ${prefs.locale === "th" ? prefs.profile.name : prefs.profile.displayName}`} locale={t.locale} />
         </h1>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          {/* NEXT MOVE — the single hero action */}
+          {/* NEXT MOVE — the single hero action, staged like a film still */}
           <section
             aria-labelledby="today-h"
-            className={cx("card relative overflow-hidden rounded-[var(--radius-hero)] p-5 sm:p-7", showTour && tour === 0 && "ring-2 ring-accent")}
+            className={cx("card grain relative isolate overflow-hidden rounded-[var(--radius-hero)] p-6 sm:p-8", showTour && tour === 0 && "ring-2 ring-accent")}
           >
-            <div className="grid items-center gap-5 sm:grid-cols-[1fr_220px]">
+            <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_80%_20%,color-mix(in_srgb,var(--accent)_20%,transparent)_0%,transparent_65%),radial-gradient(40%_60%_at_0%_100%,color-mix(in_srgb,var(--accent-2)_8%,transparent)_0%,transparent_70%)]" />
+            <div aria-hidden className="light-beam absolute -right-[20%] -top-[30%] -z-10 h-[160%] w-[90%] opacity-70" />
+            <Embers count={10} />
+            <div className="grid items-center gap-6 sm:grid-cols-[1fr_260px]">
               <div>
-                <p className="eyebrow">{today.kind === "rest" ? t("วันนี้", "Today") : t("ท่าของวันนี้", "Today's move")}</p>
-                <h2 id="today-h" className="font-display mt-2 text-3xl font-semibold sm:text-4xl">
+                <p className="eyebrow flex items-center gap-3">
+                  <span className="h-px w-8 bg-accent" aria-hidden />
+                  {today.kind === "rest" ? t("วันนี้", "Today") : t("ท่าของวันนี้", "Today's move")}
+                </p>
+                <h2 id="today-h" className="font-display mt-3 text-4xl font-semibold leading-tight sm:text-6xl">
                   {t.l(today.title)}
                 </h2>
                 {today.kind !== "rest" ? (
-                  <>
-                    <p className="mt-2 text-fg-2">
-                      <span className="tabular">{today.minutes}</span> {t("นาที", "min")} · <span className="tabular">{today.exercises.length}</span>{" "}
-                      {t("ท่า", "exercises")} · {today.focus.map((g) => t.l(GROUP_LABEL[g])).join(" · ")}
-                    </p>
+                  <div className="mt-5 flex flex-wrap gap-2 text-sm">
+                    <span className="rounded-full border border-line bg-surface-1/70 px-3 py-1.5 backdrop-blur"><span className="tabular font-display text-base text-fg">{today.minutes}</span> <span className="text-fg-2">{t("นาที", "min")}</span></span>
+                    <span className="rounded-full border border-line bg-surface-1/70 px-3 py-1.5 backdrop-blur"><span className="tabular font-display text-base text-fg">{today.exercises.length}</span> <span className="text-fg-2">{t("ท่า", "moves")}</span></span>
+                    <span className="rounded-full border border-line bg-surface-1/70 px-3 py-1.5 text-fg-2 backdrop-blur">{today.focus.map((g) => t.l(GROUP_LABEL[g])).join(" · ")}</span>
                     {equip.length > 0 && (
-                      <p className="mt-3 flex items-center gap-2 text-fg-2">
+                      <span className="flex items-center gap-2 rounded-full border border-line bg-surface-1/70 px-3 py-1.5 text-fg-2 backdrop-blur">
                         {equip.map((e) => (
-                          <EquipmentIcon key={e} id={e} className="size-5" />
+                          <EquipmentIcon key={e} id={e} className="size-4" />
                         ))}
-                      </p>
+                      </span>
                     )}
-                  </>
+                  </div>
                 ) : (
-                  <p className="mt-2 text-fg-2">{t("พักให้ร่างกายฟื้นตัว เดินเบา ๆ ได้", "Let your body recover — a light walk is fine.")}</p>
+                  <p className="mt-3 text-fg-2">{t("พักให้ร่างกายฟื้นตัว เดินเบา ๆ ได้", "Let your body recover — a light walk is fine.")}</p>
                 )}
               </div>
-              <ExerciseVisual e={lead} mode="loop" map className="aspect-[5/4] w-full" />
+              <ExerciseVisual e={lead} mode="loop" map stage={false} className="aspect-[4/5] w-full !bg-transparent [filter:drop-shadow(0_0_24px_color-mix(in_srgb,var(--accent)_35%,transparent))]" />
             </div>
             {today.kind !== "rest" && (
-              <ButtonLink href="/session" size="xl" className="mt-6 w-full">
+              <ButtonLink href="/session" size="xl" className="mt-6 w-full shadow-[var(--glow)]">
                 {t("เริ่มออกกำลังกาย", "Start workout")}
               </ButtonLink>
             )}
@@ -105,11 +111,13 @@ export default function Home() {
               { href: "/challenges/rep-battle", icon: Swords, th: "Rep Battle", en: "Rep Battle" },
               { href: "/nutrition", icon: Salad, th: "ไอเดียอาหาร", en: "Food ideas" },
             ].map(({ href, icon: Icon, th, en }) => (
-              <Link key={href} href={href} className="card flex flex-col gap-3 p-4 transition-colors hover:bg-surface-2">
-                <span className="grid size-10 place-items-center rounded-[var(--radius-btn)] bg-surface-2">
-                  <Icon className="size-5 text-fg-2" aria-hidden />
-                </span>
-                <span className="font-medium">{t(th, en)}</span>
+              <Link key={href} href={href} className="group">
+                <SpotlightCard className="card flex h-full flex-col gap-3 p-4 transition-transform duration-300 group-hover:-translate-y-0.5">
+                  <span className="grid size-10 place-items-center rounded-[var(--radius-btn)] bg-surface-2 transition-colors group-hover:bg-accent-soft">
+                    <Icon className="size-5 text-fg-2 transition-colors group-hover:text-accent" aria-hidden />
+                  </span>
+                  <span className="font-medium">{t(th, en)}</span>
+                </SpotlightCard>
               </Link>
             ))}
           </nav>
