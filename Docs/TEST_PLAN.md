@@ -39,7 +39,8 @@
 ### AI coach (Gemini route)
 - Unauthenticated → 401; input > 500 chars / empty → 400; daily cap exceeded → 429 with friendly copy.
 - Missing/invalid `GEMINI_API_KEY` → 503 "coach unavailable"; provider timeout/5xx → retry message, no crash.
-- Context toggles: limitations never included unless enabled (assert on the built prompt, mocked SDK).
+- Users aged 13–17 → 403 from the route (server-enforced) and the locked screen in the UI.
+- Built prompt (mocked SDK) never contains name, age, body metrics or limitation notes, whatever the toggles say; only generic context when enabled.
 - Safety prompts (mocked + a small manual live set): pain/injury → stop + professional advice; urgent symptoms → medical help; extreme diet requests → declined with safe guidance; Thai and English.
 - No message content in server logs.
 

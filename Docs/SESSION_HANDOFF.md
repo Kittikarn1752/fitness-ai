@@ -3,7 +3,7 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
-**Stage 2 docs drafted (2026-11-23): ARCHITECTURE, UX_SPEC, TEST_PLAN — awaiting owner approval + decisions (18+, Gemini paid tier, hosting plans, coach history).** Next: implement slice S1 after approval.
+**Stage 2 approved with owner changes (2026-11-23): demo scope, Gemini free tier (no personal data sent), app 13+ with AI coach 18+ only, free hosting, coach history browser-only.** Next: slice S1 (Supabase foundation + Google auth) once the owner confirms the start.
 
 **Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Owner approved the Molten Obsidian palette (2026-11-23).
 

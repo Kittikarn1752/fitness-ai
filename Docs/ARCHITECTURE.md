@@ -1,6 +1,6 @@
 # Architecture — Fitness AI (Stage 2 proposal)
 
-> Status: **PROPOSAL, awaiting owner approval** (2026-11-23). Versions checked 2026-11-23 (see `Docs/RESEARCH.md` R-04). Nothing here is implemented yet; the Stage 1 prototype in `web/` uses mock data only.
+> Status: **APPROVED with owner changes 2026-11-23** — this is a **demo** (not a commercial launch): Gemini **free tier**, app open to **13+**, free hosting tiers, coach history in the browser only. Versions checked 2026-11-23 (see `Docs/RESEARCH.md` R-04). Nothing here is implemented yet; the Stage 1 prototype in `web/` uses mock data only.
 
 ## 1. System overview
 ```
@@ -27,7 +27,7 @@ Supabase (Postgres + Auth + RLS), region ap-southeast-1 (Singapore)
 | Web framework | Next.js (App Router, Turbopack) | 16.4.6 | MIT |
 | UI | React 19.3, Tailwind CSS 4.3, Motion 14.14, Lenis 1.3, lucide-react 1.77 | — | MIT / ISC |
 | DB + Auth | Supabase (`@supabase/supabase-js` 2.119.2, `@supabase/ssr` 0.12.7, CLI `supabase` 3.3.0) | — | MIT |
-| AI | `@google/genai` 3.6.1, default model `gemini-3.5-flash-lite` (stable; configurable via `GEMINI_MODEL`) | — | Apache-2.0 |
+| AI | `@google/genai` 3.6.1, default model `gemini-3.5-flash-lite` (stable; configurable via `GEMINI_MODEL`), **free tier** for the demo | — | Apache-2.0 |
 | Validation | zod 4.6.7 | — | MIT |
 | Tests | Vitest 5.1.1, Testing Library 16.3.3, Playwright 1.65.1, @axe-core/playwright 4.14.0 | — | MIT / Apache-2.0 / MPL-2.0 |
 | Hosting | Vercel (Next.js) + Supabase Cloud | — | owner plan decision |
@@ -55,7 +55,7 @@ Next.js 16 notes: middleware is now `proxy.ts`; request APIs (`cookies()`, `para
 | `streaks` | `user_id`, `current`, `best`, `last_lit_date` | updated only by a Postgres function |
 | `battle_scores` | `user_id`, `exercise_id`, `duration_s`, `reps`, `verification` ('self_reported') | camera verification is a later phase |
 | `ai_usage` | `user_id`, `day`, `requests`, `tokens` | rate limiting + cost tracking; no message content |
-| `coach_messages` (optional) | `user_id`, `role`, `content`, `created_at` | **owner decision**: store (with retention) or keep in-browser only |
+| ~~`coach_messages`~~ | — | **Not stored server-side** (owner, 2026-11-23): chat history stays in the browser only |
 
 RLS pattern: `using (user_id = auth.uid()) with check (user_id = auth.uid())` on every user table. `exercises`: `select` for `authenticated`. Leaderboard: a `security definer` function returning only `display_name` + best score for users with `show_on_leaderboard = true` — no direct table access.
 
@@ -77,10 +77,11 @@ RLS pattern: `using (user_id = auth.uid()) with check (user_id = auth.uid())` on
 - `POST /api/coach` (Node runtime Route Handler): auth required → zod (≤ 500 chars) → per-user daily cap from `ai_usage` → build prompt from **only the context the user enabled** → `@google/genai` with `GEMINI_MODEL` → stream text back.
 - System instructions: general fitness guidance only; never diagnose or prescribe treatment; for pain/urgent symptoms advise stopping and seeking professional/medical help; nutrition general and non-extreme; answer in the user's locale; say when unsure.
 - Errors: missing/invalid key → friendly "coach unavailable" (503); provider/quota errors → retry-later message; nothing is logged except counts/tokens.
-- **Gemini terms (checked 2026-11-23):** unpaid tier content may be used to improve Google products and human-reviewed, and the terms say not to submit personal information → production must use the **paid tier** (Cloud billing). The terms also require users to be **18+** and apps not directed at under-18s → see §8.
+- **Gemini terms (checked 2026-11-23) and the demo setup:** the owner chose the **free tier**. Free-tier content may be used to improve Google products and read by human reviewers, and the terms say not to submit personal information. So the demo sends **no personal data** to Gemini: no name, age, body metrics or limitation notes — only the question plus optional generic context (goal, equipment, this week's exercise names). The coach screen tells users their messages may be reviewed by Google and asks them not to type personal or health details. Moving to the paid tier is required before any real launch.
+- The terms also require API users to be **18+** → the coach is **available only to users who confirmed they are 18+** (enforced in the route, not just the UI); 13–17-year-olds can use everything else.
 
 ## 8. Privacy, safety, compliance
-- **Age:** Gemini API terms require 18+. Proposal: the whole app is 18+ (age confirmation in onboarding; under-18 cannot continue). *Owner decision.*
+- **Age (owner, 2026-11-23):** the app is open to **13+**; under-13 cannot continue. Because Gemini's terms require 18+, the AI coach is locked for 13–17 (server-enforced) with a friendly explanation; all other features work.
 - **Sensitive data:** limitations/injury notes and body metrics are health-related → explicit, separate consent at collection (Thailand PDPA treats health data as sensitive — *assumption, needs legal review*), minimal fields, owner-only RLS, export + delete.
 - **Nutrition:** general educational content, reviewed copy, disclaimers (already in prototype).
 - **Leaderboard:** opt-in, display name + score only, scores labelled "self-reported" until camera verification exists.
@@ -93,7 +94,7 @@ RLS pattern: `using (user_id = auth.uid()) with check (user_id = auth.uid())` on
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | Supabase project (anon/publishable key; RLS protects data) |
 | `GEMINI_API_KEY` | server only | owner's key |
 | `GEMINI_MODEL` | server only | default `gemini-3.5-flash-lite` |
-| `AI_DAILY_REQUEST_CAP` | server only | per-user limit (default 30) |
+| `AI_DAILY_REQUEST_CAP` | server only | per-user limit (default 30; also keeps the demo inside free-tier quotas) |
 Local development uses the Supabase CLI (local Postgres + auth emulator); migrations live in `supabase/migrations/` and are applied to cloud only by the owner.
 
 ## 10. Out of scope (this stage)

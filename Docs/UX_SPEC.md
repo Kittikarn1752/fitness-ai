@@ -1,6 +1,6 @@
 # UX Spec — Fitness AI (from the approved Stage 1 prototype)
 
-> Status: **PROPOSAL, awaiting owner approval** (2026-11-23). The prototype in `web/` is the visual source of truth; this file records the rules so production can be built and tested against them. Visual tokens: `Docs/VISUAL_DIRECTION.md` §16 (Molten Obsidian, approved) + `web/src/app/globals.css`.
+> Status: **APPROVED with owner changes 2026-11-23** (demo; 13+; Gemini free tier; coach history browser-only). The prototype in `web/` is the visual source of truth; this file records the rules so production can be built and tested against them. Visual tokens: `Docs/VISUAL_DIRECTION.md` §16 (Molten Obsidian, approved) + `web/src/app/globals.css`.
 
 ## 1. Principles
 - One clear next action per screen; Thai first (TH default, EN switch, persisted).
@@ -12,23 +12,23 @@
 |---|---|---|
 | `/` | public | Cinematic landing (8 acts), Google sign-in |
 | `/auth/callback` | public | OAuth return (no UI) |
-| `/onboarding` | signed in | 18+ confirmation, consent for sensitive data, 7 steps |
+| `/onboarding` | signed in | Age 13+ check, consent for sensitive data, 7 steps |
 | `/home` | signed in | Next Move hero, quick actions, daily quest, week, next up, first-login tour |
 | `/plan` | signed in | Week strip, day detail, edit (reorder/swap), regenerate with confirm, "why this plan" |
 | `/library`, `/library/[id]` | signed in | Search + body-map/equipment/level filters; detail with motion / step-by-step, muscles, steps, mistakes, safety, variations, attribution |
 | `/session` | signed in | Full-screen guided workout (no nav), summary |
 | `/challenges` (+ `/leaderboard`, `/rep-battle`) | signed in | Quests & flame, leaderboard (opt-in), Rep Battle; Bingo/Endurance only as "not approved" previews until approved |
-| `/coach` | signed in | AI chat with consent toggles and disclaimer |
+| `/coach` | signed in, **18+ only** | AI chat with context toggles, disclaimer, free-tier privacy notice; 13–17 see a friendly "available from 18" screen |
 | `/nutrition` | signed in | General food ideas by goal |
 | `/settings` | signed in | Theme, language, training, equipment, privacy, export, delete, tour replay, sign out |
 
 Navigation: phone = bottom 5 tabs (Home · Plan · Library · Challenges · Coach), avatar → Settings; tablet (600–1023 px) = 72 px rail; desktop (≥1024 px) = 248 px sidebar; content max 1280 px. Session and onboarding are full-screen.
 
 ## 3. Key flows (acceptance-level)
-1. **First visit → sign in → onboarding → plan:** landing CTA → Google → age 18+ confirm → consent for sensitive fields (skippable: "prefer not to say") → goal, basics (validated ranges), baseline, limitations (private), schedule (1–7, week start), target muscles (≥1), equipment (≥1) → plan generated → home with 3-step tour (shown once, replay in Settings).
+1. **First visit → sign in → onboarding → plan:** landing CTA → Google → age check (13+; under 13 cannot continue) → consent for sensitive fields (skippable: "prefer not to say") → goal, basics (validated ranges), baseline, limitations (private), schedule (1–7, week start), target muscles (≥1), equipment (≥1) → plan generated → home with 3-step tour (shown once, replay in Settings).
 2. **Daily workout:** home "Start workout" → session (set → done → rest ring with +20 s / skip / pause → next) → summary records only confirmed sets → workout quest task ticks → flame updates.
 3. **Edit plan:** plan → edit → reorder/swap (alternatives respect equipment/limitations) → regenerate asks for confirmation.
-4. **Coach:** user chooses what context to share (limitations off by default) → asks → streamed answer with disclaimer; urgent-symptom phrasing triggers "seek medical help" guidance.
+4. **Coach (18+):** notice "messages may be reviewed by Google — don't type personal or health details" → user chooses generic context to share (goal, equipment, this week's plan; health notes are never sent) → asks → streamed answer with disclaimer; urgent-symptom phrasing triggers "seek medical help" guidance. History stays on the device.
 5. **Privacy:** settings → export (JSON download) / delete (confirm dialog, irreversible copy).
 
 ## 4. States every screen must handle
