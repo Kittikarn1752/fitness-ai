@@ -3,7 +3,7 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
-**Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Awaiting owner review.
+**Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Owner approved the Molten Obsidian palette (2026-11-23).
 
 **Stage 1 clickable prototype built (2026-11-22) — awaiting owner design review/approval.** No production systems exist.
 

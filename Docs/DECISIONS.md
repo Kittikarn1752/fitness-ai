@@ -45,7 +45,7 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 
 ## Approved by owner — cinematic v2 (2026-11-23)
 - Quality bar: cinematic, world-class; references and rules recorded in `CLAUDE.md` and `Docs/VISUAL_DIRECTION.md` §16.
-- Default theme recoloured to "Molten Obsidian" (owner disliked navy + lime). Theme name "Obsidian Performance" unchanged.
+- Default theme recoloured to "Molten Obsidian" (owner disliked navy + lime). Theme name "Obsidian Performance" unchanged. **Owner approved the new palette 2026-11-23.**
 - Add scroll animation using Motion + Lenis (MIT), reduced-motion safe.
 - Exercises: show only those with animation frames in flow-exercise-dataset; bodyweight squat, forearm plank and dumbbell floor press removed; parametric SVG figures and the comparison page retired.
 
