@@ -23,7 +23,7 @@ function Section({ id, title, desc, children }: { id: string; title: string; des
 }
 
 const THEMES: { id: ThemeId; name: string; th: string; en: string; sw: string[] }[] = [
-  { id: "obsidian", name: "Obsidian Performance", th: "เข้ม นิ่ง มั่นใจ", en: "Dark, calm, confident", sw: ["#0b0f17", "#1a2233", "#c6f432", "#ff7a1a"] },
+  { id: "obsidian", name: "Obsidian Performance", th: "เข้ม นิ่ง มั่นใจ", en: "Dark, calm, confident", sw: ["#08080a", "#18181b", "#ff7a33", "#ffc061"] },
   { id: "wellness", name: "Pure Wellness", th: "สว่าง โปร่ง สบายตา", en: "Light, airy, easy", sw: ["#f6f8f7", "#ffffff", "#0b7a7c", "#2f6bbf"] },
   { id: "neon", name: "Neon Energy", th: "สนุก มีพลัง", en: "Playful, high energy", sw: ["#0e0a1f", "#211a42", "#4c8dff", "#ff3ea5"] },
 ];

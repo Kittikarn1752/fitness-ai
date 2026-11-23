@@ -22,7 +22,7 @@ type Size = "sm" | "md" | "lg" | "xl";
 const base =
   "inline-flex items-center justify-center gap-2 font-medium select-none transition-[background,transform,border-color,opacity] duration-200 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap";
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent hover:brightness-110 rounded-full",
+  primary: "btn-primary rounded-full hover:brightness-105",
   secondary: "border border-line text-fg hover:bg-surface-3 rounded-full bg-transparent",
   ghost: "text-fg-2 hover:text-fg hover:bg-surface-2 rounded-full",
   danger: "text-danger hover:bg-surface-2 rounded-full",

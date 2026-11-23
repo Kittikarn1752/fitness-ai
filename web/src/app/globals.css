@@ -6,38 +6,41 @@
    ------------------------------------------------------------------ */
 :root,
 [data-theme="obsidian"] {
+  /* "Molten Obsidian" — black volcanic glass lit by molten light (VISUAL_DIRECTION §16) */
   color-scheme: dark;
-  --bg: #0b0f17;
-  --surface-1: #121826;
-  --surface-2: #1a2233;
-  --surface-3: #222c40;
-  --line: #2a3448;
-  --fg: #f4f1ea;
-  --fg-2: #a9b0be;
-  --fg-3: #8a93a5;
-  --accent: #c6f432;
-  --on-accent: #0b0f17;
-  --accent-soft: rgb(198 244 50 / 0.12);
-  --accent-2: #a9b0be;
-  --hot: #c6f432;
-  --flame-core: #ffb020;
-  --flame-tip: #ff5a1f;
-  --flame: #ff7a1a;
-  --muscle-1: #ff6b4a;
-  --muscle-2: #ffb59e;
+  --bg: #08080a;
+  --surface-1: #111113;
+  --surface-2: #18181b;
+  --surface-3: #222226;
+  --line: #2b2b30;
+  --fg: #f6f2ec;
+  --fg-2: #aba59d;
+  --fg-3: #8a847c;
+  --accent: #ff7a33;
+  --accent-hi: #ffc061;
+  --accent-lo: #f0472b;
+  --on-accent: #140a04;
+  --accent-soft: rgb(255 122 51 / 0.13);
+  --accent-2: #8fd3ff;
+  --hot: #ff7a33;
+  --flame-core: #ffc061;
+  --flame-tip: #f0472b;
+  --flame: #ff7a33;
+  --muscle-1: #ff4f2e;
+  --muscle-2: #ffb46b;
   --figure: #46536b;
   --figure-far: #2e3850;
   --art-bg: #f7f6f2;
   --art-line: #12232b;
   --art-figure: #c9cdd3;
   --art-figure-far: #a9aeb6;
-  --success: #3ddc97;
-  --warning: #ffc542;
-  --danger: #ff5c5c;
-  --focus: #c6f432;
-  --shadow: none;
-  --edge: inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --glow: none;
+  --success: #5fe3a1;
+  --warning: #ffd166;
+  --danger: #ff5a6e;
+  --focus: #ffc061;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --glow: 0 0 0 1px rgb(255 160 90 / 0.25), 0 10px 40px -8px rgb(255 110 40 / 0.55);
 }
 
 [data-theme="wellness"] {
@@ -51,6 +54,8 @@
   --fg-2: #4a5d66;
   --fg-3: #5b6b73;
   --accent: #0b7a7c;
+  --accent-hi: #14a3a5;
+  --accent-lo: #0a6264;
   --on-accent: #ffffff;
   --accent-soft: #d6efee;
   --accent-2: #2f6bbf;
@@ -86,6 +91,8 @@
   --fg-2: #b9b3d9;
   --fg-3: #8a83ae;
   --accent: #4c8dff;
+  --accent-hi: #8fb6ff;
+  --accent-lo: #6d5cf6;
   --on-accent: #0e0a1f;
   --accent-soft: rgb(76 141 255 / 0.16);
   --accent-2: #8b5cf6;
@@ -167,6 +174,20 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Primary action: molten gradient + soft light (theme tokens) */
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-hi) 0%, var(--accent) 45%, var(--accent-lo) 100%);
+  color: var(--on-accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--glow); }
+.text-molten {
+  background: linear-gradient(100deg, var(--accent-hi) 0%, var(--accent) 45%, var(--accent-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Surfaces */
