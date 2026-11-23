@@ -31,6 +31,14 @@ Build only a clickable visual prototype using local mock data. No production aut
 - Daily flame/streak: sign-in can show the daily flame state; completing the daily quest preserves/advances the streak. If the daily quest is not completed by the user's local-day cutoff, the flame extinguishes and the streak breaks. Define timezone and edge cases in tests.
 - Responsive across phone, tablet, and desktop; keyboard accessible; respect reduced-motion preferences.
 
+## Design quality bar (owner, 2026-11-23)
+- Target **cinematic, world-class** visuals (competition level), not template UI. Details: `Docs/VISUAL_DIRECTION.md` §16.
+- Before UI work, study these references for craft and motion (inspiration only — never copy layouts, assets or branding):
+  - https://miaai-lab.github.io/Claude-Opus-5.5-100-HTML-Files/
+  - https://dribbble.com
+- Use scroll-driven animation (reveals, pinned scroll storytelling, parallax) with the best maintained tools after licence/version checks (currently Motion + Lenis, see `Docs/RESEARCH.md` R-03). Always respect `prefers-reduced-motion`.
+- Exercise visuals: include only exercises that exist with animation frames in flow-exercise-dataset (see `Docs/DECISIONS.md`).
+
 ## Research and evidence
 - Verify current package versions, docs, GitHub repository activity, license, attribution, model terms, and browser/device support before adoption.
 - Separate verified facts, assumptions, and recommendations in `Docs/RESEARCH.md` (create when research starts).

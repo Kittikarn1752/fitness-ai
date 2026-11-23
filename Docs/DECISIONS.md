@@ -43,6 +43,12 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - Hybrid exercise art: motion from flow-exercise-dataset SVG frames (CC0, AI-generated) recoloured to theme tokens + our own primary/secondary muscle body-map highlight. Our parametric SVG figures remain the fallback where no suitable Flow frames exist (bodyweight squat, forearm plank, dumbbell floor press).
 - Condition: every Flow animation must be reviewed for correct form by a qualified person before production; attribution kept in `web/public/art/flow/NOTICE.md`.
 
+## Approved by owner — cinematic v2 (2026-11-23)
+- Quality bar: cinematic, world-class; references and rules recorded in `CLAUDE.md` and `Docs/VISUAL_DIRECTION.md` §16.
+- Default theme recoloured to "Molten Obsidian" (owner disliked navy + lime). Theme name "Obsidian Performance" unchanged.
+- Add scroll animation using Motion + Lenis (MIT), reduced-motion safe.
+- Exercises: show only those with animation frames in flow-exercise-dataset; bodyweight squat, forearm plank and dumbbell floor press removed; parametric SVG figures and the comparison page retired.
+
 ## Planned for camera phase (owner request 2026-11-22, not started)
 - Research task R-01 in `Docs/RESEARCH.md`: >3 GitHub repos, exercise-specific trained models, compare accuracy/speed/web/license, test on Push-up, Squat, Plank, Bicep Curl, select one with results.
 

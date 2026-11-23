@@ -48,6 +48,8 @@ A beginner should feel **"I know exactly what to do next, and I can do it."** Th
 ---
 
 ## 4. Theme system (semantic tokens)
+> **2026-11-23:** the Obsidian Performance column below is superseded by the "Molten Obsidian" palette in §16 (owner disliked the navy + lime colours).
+
 All screens use semantic tokens only, never raw hex in components.
 
 | Token | Obsidian Performance (default, dark) | Pure Wellness (light) | Neon Energy (dark) |
@@ -178,3 +180,42 @@ WCAG 2.2 AA targets: text ≥4.5:1, large text and UI parts ≥3:1, visible focu
 3. 5-tab phone navigation with Challenges grouping — **approved**.
 4. Landing hero uses cinematic photography — **approved**.
 5. Onboarding, Nutrition and Games-hub prompts — **not added for now**.
+
+---
+
+## 16. Cinematic direction v2 (owner request, 2026-11-23)
+
+### References (inspiration only — never copy)
+- https://miaai-lab.github.io/Claude-Opus-5.5-100-HTML-Files/ — studied 2026-11-23 (e.g. "Descent", "MONOLITH", "Aurora Glass"): huge editorial type, living/generative backgrounds, scroll as narrative (the environment changes as you scroll), tactile textures, HUD-style data panels.
+- https://dribbble.com (search "fitness app dark") — dark charcoal/black canvases, dramatic monochrome imagery, warm orange accents, large numerals.
+
+### Quality bar
+- Every screen should feel like a film title sequence that is still easy to use: deep blacks, one warm key light, a faint cool rim light (teal/orange grade), film grain, big confident type, generous negative space.
+- Motion tells the story: scroll reveals (fade + rise + de-blur), word-by-word headline reveals, pinned scroll storytelling, parallax depth, numbers that count up, light that intensifies with progress. Nothing loops aggressively; nothing blocks reading.
+- `prefers-reduced-motion`: no smooth-scroll hijack, no parallax/scrub; content appears instantly; static frames for exercise loops.
+
+### Tools (verified 2026-11-23, see RESEARCH.md R-03)
+- **Motion** 14.14.0 (MIT) — React animations: in-view reveals, scroll-linked transforms, page transitions.
+- **Lenis** 1.3.27 (MIT) — smooth scrolling on the public landing only (disabled for reduced motion).
+- No Three.js / WebGL (CLAUDE.md); cinematic light is CSS (gradients, blur, blend, grain).
+
+### "Molten Obsidian" — new default palette (Obsidian Performance theme)
+Concept: black volcanic glass lit by molten light — ties directly to the daily flame.
+
+| Token | Value | Note |
+|---|---|---|
+| `bg` | `#08080A` | near-black, neutral-warm |
+| `surface-1 / 2 / 3` | `#111113` / `#18181B` / `#222226` | layered glass |
+| `line` | `#2B2B30` | hairline |
+| `fg` / `fg-2` / `fg-3` | `#F6F2EC` / `#ABA59D` / `#8A847C` | warm whites; fg-3 ≈5:1 on bg |
+| `accent` | `#FF7A33` molten orange | ≈7:1 on bg; dark text on accent `#140A04` |
+| accent gradient | `#FFC061 → #FF7A33 → #F0472B` | primary CTA, progress, flame |
+| `accent-2` | `#8FD3FF` ice blue | cool counter-light, info only, sparingly |
+| `muscle-1 / muscle-2` | `#FF4F2E` / `#FFB46B` | "heat map" muscles |
+| `success / warning / danger` | `#5FE3A1` / `#FFD166` / `#FF5A6E` | |
+| `focus` | `#FFC061` | always-visible ring |
+
+Pure Wellness and Neon Energy keep their palettes (tokens unchanged).
+
+### Exercise content rule
+Only exercises that exist **with animation frames** in flow-exercise-dataset are shown (owner, 2026-11-23). Our parametric SVG figures are retired.

@@ -83,3 +83,14 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE,
 - Not done: frame-by-frame form review by a qualified person; full-catalogue scan.
 
 **Decision (owner, 2026-11-22):** hybrid adopted for the prototype — 10 Flow frame sets copied to `web/public/art/flow/` (committed, CC0, with NOTICE.md); rendered via CSS mask in `web/src/components/visual.tsx` with our body-map overlay. Plank and floor press keep our figures (Flow only had different variants). Form review still required before production.
+
+---
+
+## R-03 · Animation & scroll libraries (checked 2026-11-23 via npm registry)
+| Package | Version | Licence | Last publish | Repo | Use |
+|---|---|---|---|---|---|
+| `motion` | 14.14.0 | MIT | 2026-11-13 | github.com/motiondivision/motion | React reveals, scroll-linked transforms, page transitions (peer: React 18/19 ✓) |
+| `lenis` | 1.3.27 | MIT | 2026-10-29 | github.com/darkroomengineering/lenis | Smooth scrolling on the landing page only |
+
+Assumptions: both run client-side only and add modest bundle weight (not measured yet). Rejected for now: GSAP (free but not OSI-licensed; Motion covers our needs), Three.js (CLAUDE.md: avoid without a justified 3D need).
+Decision: adopt Motion + Lenis for the prototype (owner asked for "the best tools"); measure bundle/perf before production.
