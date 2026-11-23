@@ -3,7 +3,7 @@
 > Keep this file short (ideally under 100 lines). Update after each substantial session.
 
 ## Current milestone
-**Stage 2 approved with owner changes (2026-11-23): demo scope, Gemini free tier (no personal data sent), app 13+ with AI coach 18+ only, free hosting, coach history browser-only.** **S1 code done (2026-11-23)** — Supabase clients, `proxy.ts`, OAuth callback/sign-out, `profiles` migration with RLS, Vitest. **Verified live 2026-11-23:** Supabase Cloud project `fitness-ai-demo` (ref detmsdekiqsfmjqzctxh, Singapore) with Google OAuth works; `web/.env.local` holds the public URL + publishable key (git-ignored). Next: slice S2 (persist onboarding/settings to Supabase, 13+ age check, consent for sensitive data).
+**Stage 2 approved with owner changes (2026-11-23): demo scope, Gemini free tier (no personal data sent), app 13+ with AI coach 18+ only, free hosting, coach history browser-only.** **S1 code done (2026-11-23)** — Supabase clients, `proxy.ts`, OAuth callback/sign-out, `profiles` migration with RLS, Vitest. **Verified live 2026-11-23:** Supabase Cloud project `fitness-ai-demo` (ref detmsdekiqsfmjqzctxh, Singapore) with Google OAuth works; `web/.env.local` holds the public URL + publishable key (git-ignored). **S2 done + verified live (2026-11-23):** onboarding/settings persisted with consent + 13+ check. Next: slice S3 (exercise catalog in the database, library/detail read from it).
 
 **Cinematic v2 (2026-11-23):** Molten Obsidian default palette, Motion + Lenis scroll storytelling landing, cinematic app polish, Flow-only exercise library (12 moves). Owner approved the Molten Obsidian palette (2026-11-23).
 
