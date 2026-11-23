@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PROFILE } from "@/lib/prefs";
+import type { Profile } from "@/lib/prefs";
 import { byId } from "./exercises";
 import { buildPlan } from "./plan";
 
-const base = { ...DEFAULT_PROFILE, limitations: [] as string[] };
+const base: Profile = {
+  name: "Test", displayName: "Test", goal: "build", age: 28, heightCm: null, weightKg: null, experience: "new",
+  pushups: "1-5", limitations: [], limitationsNote: "", frequency: 4, weekStart: "mon",
+  muscles: ["legs"], equipment: ["bodyweight", "dumbbells", "mat"],
+};
 
 describe("mock plan engine (prototype rules, to be ported server-side in S4)", () => {
   it("schedules exactly `frequency` training days", () => {

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Info, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
 import { EquipmentIcon, Wordmark } from "@/components/art";
 import { LangToggle } from "@/components/shell";
 import { Button, ButtonLink, Chip, cx, Stepper, Tally } from "@/components/ui";
@@ -11,6 +11,8 @@ import { usePrefs, type Experience, type Goal, type Profile } from "@/lib/prefs"
 import { EQUIPMENT_LABEL, GROUP_LABEL, type MuscleGroup } from "@/mock/exercises";
 import { DOW } from "@/mock/plan";
 import { EQUIPMENT_CHOICES, LIMITATIONS } from "@/mock/profile";
+import { MIN_AGE, type OnboardingInput } from "@/lib/profile-schema";
+import { saveOnboarding } from "@/server/profile";
 
 const STEPS = 7;
 
@@ -70,8 +72,12 @@ function NumberInput({
 export default function Onboarding() {
   const t = useT();
   const router = useRouter();
-  const { prefs, ready, set } = usePrefs();
+  const { prefs, ready, set, real } = usePrefs();
   const [step, setStep] = useState(0);
+  const [bodyConsent, setBodyConsent] = useState(false);
+  const [healthConsent, setHealthConsent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Profile>(prefs.profile);
   const [loaded, setLoaded] = useState(false);
   if (ready && !loaded) {
@@ -87,12 +93,18 @@ export default function Onboarding() {
       return { ...d, [key]: next };
     });
 
-  const ageErr = draft.age !== null && (draft.age < 13 || draft.age > 100) ? t("กรอกอายุระหว่าง 13–100 ปี", "Enter an age between 13 and 100") : null;
+  const ageErr =
+    draft.age !== null && draft.age < MIN_AGE
+      ? t("ขออภัย แอปนี้สำหรับผู้ที่อายุ 13 ปีขึ้นไป", "Sorry, this app is for people aged 13 and over")
+      : draft.age !== null && draft.age > 100
+        ? t("กรอกอายุระหว่าง 13–100 ปี", "Enter an age between 13 and 100")
+        : null;
+  const nameOk = draft.displayName.trim().length > 0 && draft.displayName.trim().length <= 20;
   const hErr = draft.heightCm !== null && (draft.heightCm < 100 || draft.heightCm > 230) ? t("กรอกส่วนสูงระหว่าง 100–230 ซม.", "Enter a height between 100 and 230 cm") : null;
   const wErr = draft.weightKg !== null && (draft.weightKg < 30 || draft.weightKg > 250) ? t("กรอกน้ำหนักระหว่าง 30–250 กก.", "Enter a weight between 30 and 250 kg") : null;
 
   const canNext =
-    (step !== 1 || (!ageErr && !hErr && !wErr && draft.age && draft.heightCm && draft.weightKg)) &&
+    (step !== 1 || (nameOk && !ageErr && !!draft.age && (!bodyConsent || (!hErr && !wErr && !!draft.heightCm && !!draft.weightKg)))) &&
     (step !== 5 || draft.muscles.length > 0) &&
     (step !== 6 || draft.equipment.length > 0);
 
@@ -109,8 +121,44 @@ export default function Onboarding() {
     );
   }
 
-  const finish = () => {
-    set({ profile: draft, onboarded: true, tourSeen: false, planOrder: {} });
+  const finish = async () => {
+    const profile: Profile = {
+      ...draft,
+      name: draft.displayName.trim(),
+      displayName: draft.displayName.trim(),
+      heightCm: bodyConsent ? draft.heightCm : null,
+      weightKg: bodyConsent ? draft.weightKg : null,
+      limitations: healthConsent ? draft.limitations : [],
+      limitationsNote: healthConsent ? draft.limitationsNote : "",
+    };
+    if (real) {
+      setSaving(true);
+      setSaveError(null);
+      const res = await saveOnboarding({
+        displayName: profile.displayName,
+        age: profile.age ?? 0,
+        goal: profile.goal,
+        experience: profile.experience,
+        pushups: profile.pushups,
+        frequency: profile.frequency,
+        weekStart: profile.weekStart,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Bangkok",
+        muscles: profile.muscles as OnboardingInput["muscles"],
+        equipment: profile.equipment as OnboardingInput["equipment"],
+        bodyConsent,
+        heightCm: profile.heightCm,
+        weightKg: profile.weightKg,
+        healthConsent,
+        limitations: profile.limitations as OnboardingInput["limitations"],
+        limitationsNote: profile.limitationsNote,
+      });
+      setSaving(false);
+      if (!res.ok) {
+        setSaveError(t("บันทึกไม่สำเร็จ ลองอีกครั้ง", "Could not save, please try again"));
+        return;
+      }
+    }
+    set({ profile, onboarded: true, tourSeen: false, planOrder: {} });
     router.push("/home");
   };
 
@@ -171,20 +219,42 @@ export default function Onboarding() {
           )}
 
           {step === 1 && (
-            <div className="mt-8 grid gap-5 sm:grid-cols-3">
-              <Field label={t("อายุ", "Age")} error={ageErr}>
-                <NumberInput value={draft.age} onChange={(v) => up({ age: v })} invalid={!!ageErr} suffix={t("ปี", "yrs")} min={13} max={100} />
-              </Field>
-              <Field label={t("ส่วนสูง", "Height")} error={hErr}>
-                <NumberInput value={draft.heightCm} onChange={(v) => up({ heightCm: v })} invalid={!!hErr} suffix={t("ซม.", "cm")} min={100} max={230} />
-              </Field>
-              <Field label={t("น้ำหนัก", "Weight")} error={wErr}>
-                <NumberInput value={draft.weightKg} onChange={(v) => up({ weightKg: v })} invalid={!!wErr} suffix={t("กก.", "kg")} min={30} max={250} />
-              </Field>
-              <p className="flex gap-2 text-sm text-fg-2 sm:col-span-3">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {t("ใช้เพื่อปรับความหนักของแผนให้เหมาะกับคุณเท่านั้น ไม่แสดงให้ผู้อื่นเห็น", "Used only to pitch your plan at the right level. Never shown to others.")}
-              </p>
+            <div className="mt-8 space-y-6">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label={t("ชื่อที่ให้แสดง", "Display name")} hint={t("ใช้ในแอปและกระดานผู้นำ (ถ้าคุณเลือกแสดง)", "Shown in the app and, if you opt in, the leaderboard")}>
+                  <input
+                    value={draft.displayName}
+                    maxLength={20}
+                    onChange={(e) => up({ displayName: e.target.value })}
+                    className="h-12 w-full rounded-[var(--radius-btn)] border border-line bg-surface-2 px-4 text-lg"
+                  />
+                </Field>
+                <Field label={t("อายุ", "Age")} error={ageErr} hint={t("ต้องอายุ 13 ปีขึ้นไป · โค้ช AI ใช้ได้เมื่ออายุ 18 ปีขึ้นไป", "13+ to use the app · AI coach from 18+")}>
+                  <NumberInput value={draft.age} onChange={(v) => up({ age: v })} invalid={!!ageErr} suffix={t("ปี", "yrs")} min={13} max={100} />
+                </Field>
+              </div>
+
+              <div className="card p-5">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input type="checkbox" checked={bodyConsent} onChange={(e) => setBodyConsent(e.target.checked)} className="mt-1 size-5 accent-[var(--accent)]" />
+                  <span>
+                    <span className="font-medium">{t("ยินยอมให้เก็บส่วนสูงและน้ำหนัก (ไม่บังคับ)", "I agree to store my height and weight (optional)")}</span>
+                    <span className="mt-1 block text-sm text-fg-2">
+                      {t("ใช้ปรับความหนักของแผนเท่านั้น เห็นได้เฉพาะคุณ ลบได้ทุกเมื่อ และไม่ส่งให้ AI", "Only used to pitch your plan. Only you can see it, you can delete it any time, and it is never sent to the AI.")}
+                    </span>
+                  </span>
+                </label>
+                {bodyConsent && (
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                    <Field label={t("ส่วนสูง", "Height")} error={hErr}>
+                      <NumberInput value={draft.heightCm} onChange={(v) => up({ heightCm: v })} invalid={!!hErr} suffix={t("ซม.", "cm")} min={100} max={230} />
+                    </Field>
+                    <Field label={t("น้ำหนัก", "Weight")} error={wErr}>
+                      <NumberInput value={draft.weightKg} onChange={(v) => up({ weightKg: v })} invalid={!!wErr} suffix={t("กก.", "kg")} min={30} max={250} />
+                    </Field>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -237,17 +307,27 @@ export default function Onboarding() {
                   "This is sensitive. It's only used to choose suitable moves, only you can see it, and you can edit or delete it any time. The app does not diagnose.",
                 )}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={healthConsent} onChange={(e) => setHealthConsent(e.target.checked)} className="mt-1 size-5 accent-[var(--accent)]" />
+                <span className="font-medium">{t("ยินยอมให้เก็บข้อมูลข้อจำกัด/อาการบาดเจ็บ เพื่อเลือกท่าที่เหมาะ (ไม่บังคับ)", "I agree to store my limitations to choose suitable moves (optional)")}</span>
+              </label>
+              <div className={cx("flex flex-wrap gap-2", !healthConsent && "pointer-events-none opacity-40")} aria-disabled={!healthConsent}>
                 {LIMITATIONS.map((l) => (
                   <Chip key={l.id} selected={draft.limitations.includes(l.id)} onClick={() => toggle("limitations", l.id)}>
                     {t.l(l.label)}
                   </Chip>
                 ))}
-                <Chip selected={draft.limitations.length === 0} onClick={() => up({ limitations: [] })}>
-                  {t("ไม่มี / ไม่ขอระบุ", "None / prefer not to say")}
-                </Chip>
               </div>
-              {draft.limitations.includes("other") && (
+              <Chip
+                selected={!healthConsent || draft.limitations.length === 0}
+                onClick={() => {
+                  up({ limitations: [], limitationsNote: "" });
+                  setHealthConsent(false);
+                }}
+              >
+                {t("ไม่มี / ไม่ขอระบุ", "None / prefer not to say")}
+              </Chip>
+              {healthConsent && draft.limitations.includes("other") && (
                 <Field label={t("อธิบายสั้น ๆ (ไม่บังคับ)", "Short note (optional)")}>
                   <textarea
                     value={draft.limitationsNote}
@@ -338,11 +418,16 @@ export default function Onboarding() {
               <ArrowRight className="size-5" aria-hidden />
             </Button>
           ) : (
-            <Button size="lg" onClick={finish} disabled={!canNext}>
-              {t("สร้างแผนของฉัน", "Create my plan")}
+            <Button size="lg" onClick={finish} disabled={!canNext || saving} aria-busy={saving}>
+              {saving ? t("กำลังบันทึก…", "Saving…") : t("สร้างแผนของฉัน", "Create my plan")}
             </Button>
           )}
         </div>
+        {saveError && (
+          <p role="alert" className="mx-auto max-w-3xl px-4 pb-3 text-sm text-danger sm:px-6">
+            {saveError}
+          </p>
+        )}
       </footer>
     </div>
   );

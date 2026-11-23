@@ -14,15 +14,16 @@ import { usePrefs } from "@/lib/prefs";
  * server and in the database (RLS) — see CLAUDE.md product invariants.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  const { prefs, ready } = usePrefs();
+  const { prefs, ready, real, synced } = usePrefs();
+  const waiting = !ready || (real && prefs.signedIn && !synced);
   const router = useRouter();
   const t = useT();
 
   useEffect(() => {
-    if (ready && prefs.signedIn && !prefs.onboarded) router.replace("/onboarding");
-  }, [ready, prefs.signedIn, prefs.onboarded, router]);
+    if (!waiting && prefs.signedIn && !prefs.onboarded) router.replace("/onboarding");
+  }, [waiting, prefs.signedIn, prefs.onboarded, router]);
 
-  if (!ready) return <div className="min-h-dvh" aria-busy="true" />;
+  if (waiting) return <div className="min-h-dvh" aria-busy="true" />;
 
   if (!prefs.signedIn) {
     return (

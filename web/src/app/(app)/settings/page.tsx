@@ -188,10 +188,13 @@ export default function SettingsPage() {
                   <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
                 </Button>
               )}
-              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+              <Button variant="danger" onClick={() => setConfirmDelete(true)} disabled={isSupabaseConfigured()}>
                 <Trash2 className="size-4" aria-hidden /> {t("ลบบัญชี", "Delete account")}
               </Button>
             </div>
+            {isSupabaseConfigured() && (
+              <p className="mt-3 text-sm text-fg-3">{t("การลบบัญชีจริงจะเปิดใช้ในส่วนที่ 9 (ส่งออก/ลบข้อมูล)", "Real account deletion arrives in slice 9 (export/delete).")}</p>
+            )}
           </Section>
         </div>
       </div>
