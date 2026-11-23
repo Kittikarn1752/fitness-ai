@@ -48,22 +48,22 @@ const TEMPLATES: Record<string, { title: L; focus: MuscleGroup[]; ids: string[] 
   "full-a": {
     title: { th: "ทั้งตัว A", en: "Full Body A" },
     focus: ["legs", "chest", "back", "core"],
-    ids: ["goblet-squat", "push-up", "one-arm-row", "glute-bridge", "plank"],
+    ids: ["goblet-squat", "push-up", "one-arm-row", "glute-bridge", "dead-bug"],
   },
   "full-b": {
     title: { th: "ทั้งตัว B", en: "Full Body B" },
     focus: ["legs", "shoulders", "glutes", "core"],
-    ids: ["bodyweight-squat", "shoulder-press", "romanian-deadlift", "knee-push-up", "plank"],
+    ids: ["reverse-lunge", "shoulder-press", "romanian-deadlift", "knee-push-up", "dead-bug"],
   },
   lower: {
     title: { th: "ร่างกายส่วนล่าง", en: "Lower Body" },
     focus: ["legs", "glutes"],
-    ids: ["goblet-squat", "romanian-deadlift", "reverse-lunge", "glute-bridge", "plank"],
+    ids: ["goblet-squat", "romanian-deadlift", "reverse-lunge", "glute-bridge", "dead-bug"],
   },
   upper: {
     title: { th: "ร่างกายส่วนบน", en: "Upper Body" },
     focus: ["chest", "back", "shoulders", "arms"],
-    ids: ["floor-press", "one-arm-row", "shoulder-press", "biceps-curl", "lateral-raise"],
+    ids: ["knee-push-up", "one-arm-row", "shoulder-press", "biceps-curl", "lateral-raise"],
   },
 };
 
@@ -93,20 +93,19 @@ export function available(e: Exercise, equipment: string[]) {
 }
 
 const FALLBACK: Record<string, string> = {
-  "goblet-squat": "bodyweight-squat",
+  "goblet-squat": "glute-bridge",
   "romanian-deadlift": "glute-bridge",
   "reverse-lunge": "glute-bridge",
   "one-arm-row": "knee-push-up",
-  "floor-press": "knee-push-up",
-  "shoulder-press": "knee-push-up",
-  "biceps-curl": "plank",
-  "lateral-raise": "plank",
+  "shoulder-press": "wall-push-up",
+  "biceps-curl": "dead-bug",
+  "lateral-raise": "dead-bug",
 };
 
 /** Swap rules driven by reported limitations (prototype illustration only). */
 const LIMIT_SWAP: Record<string, Record<string, string>> = {
   knee: { "reverse-lunge": "glute-bridge" },
-  wrist: { "push-up": "floor-press", "knee-push-up": "floor-press" },
+  wrist: { "push-up": "wall-push-up", "knee-push-up": "wall-push-up" },
   shoulder: { "shoulder-press": "lateral-raise" },
   lowerback: { "romanian-deadlift": "glute-bridge" },
 };
@@ -117,10 +116,11 @@ function resolve(id: string, p: Profile): string {
   let e = byId(cur)!;
   let guard = 0;
   while (!available(e, p.equipment) && guard++ < 4) {
-    cur = FALLBACK[cur] ?? "bodyweight-squat";
+    cur = FALLBACK[cur] ?? "glute-bridge";
     e = byId(cur)!;
   }
   if (p.experience === "new" && cur === "push-up") cur = "knee-push-up";
+  if (p.pushups === "0" && (cur === "push-up" || cur === "knee-push-up")) cur = "wall-push-up";
   return cur;
 }
 
@@ -143,7 +143,7 @@ export function buildPlan(p: Profile, overrides: Record<string, string[]> = {}):
         title: { th: "ยืดเหยียด · ไม่บังคับ", en: "Mobility · optional" },
         focus: ["core"],
         minutes: 15,
-        exercises: overrides[id] ?? ["glute-bridge", "plank"],
+        exercises: overrides[id] ?? ["glute-bridge", "dead-bug"],
         status,
       } as PlanDay;
     const tpl = TEMPLATES[key];

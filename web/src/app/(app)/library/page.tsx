@@ -53,9 +53,6 @@ export default function LibraryPage() {
         <div>
           <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("คลังท่า", "Exercise library")}</h1>
           <p className="mt-1 text-fg-2">{t("ทุกท่ามีภาพท่าเริ่ม–ท่าจบ และกล้ามเนื้อที่ใช้", "Every move shows its start, end and the muscles it works")}</p>
-          <Link href="/library/compare" className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
-            {t("ทดลอง: เทียบภาพกับ flow-exercise-dataset →", "Evaluation: compare art with flow-exercise-dataset →")}
-          </Link>
         </div>
         <label className="relative block w-full sm:w-80">
           <span className="sr-only">{t("ค้นหาท่า", "Search exercises")}</span>

@@ -69,8 +69,8 @@ export default function ExerciseDetail() {
             {view === "loop" ? (
               <ExerciseVisual e={e} mode="loop" map className="aspect-[5/4]" />
             ) : (
-              <ol className={e.flow ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
-                {(e.flow ? ([0, 1, 2] as const) : ([0, 2] as const)).map((f, i) => (
+              <ol className="grid grid-cols-3 gap-2">
+                {([0, 1, 2] as const).map((f, i) => (
                   <li key={f} className="relative">
                     <ExerciseVisual e={e} mode={f} className="aspect-[4/5]" />
                     <span className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-fg text-xs font-semibold text-bg">{i + 1}</span>
@@ -89,9 +89,7 @@ export default function ExerciseDetail() {
                 ]}
               />
               <span className="text-xs text-fg-3">
-                {e.flow
-                  ? t("ภาพเคลื่อนไหว: Flow exercise dataset (CC0) · รอตรวจท่าทาง", "Motion: Flow exercise dataset (CC0) · pending form review")
-                  : t("ภาพวาดต้นฉบับของเรา", "Our original illustration")}
+                {t("ภาพเคลื่อนไหว: Flow exercise dataset (CC0) · รอตรวจท่าทาง", "Motion: Flow exercise dataset (CC0) · pending form review")}
               </span>
             </div>
           </div>

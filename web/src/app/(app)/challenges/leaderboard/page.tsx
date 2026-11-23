@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
               <label className="flex items-center gap-2 text-sm">
                 <span className="text-fg-2">{t("ท่า", "Exercise")}</span>
                 <select value={exercise} onChange={(e) => setExercise(e.target.value)} className="h-10 rounded-full border border-line bg-surface-2 px-3">
-                  <option value="squat">{t("สควอท · 60 วิ", "Squat · 60s")}</option>
+                  <option value="squat">{t("สควอทถือดัมเบล · 60 วิ", "Goblet squat · 60s")}</option>
                   <option value="pushup">{t("วิดพื้น · 60 วิ", "Push-up · 60s")}</option>
                   <option value="curl">{t("ดัมเบลเคิร์ล · 60 วิ", "Biceps curl · 60s")}</option>
                 </select>

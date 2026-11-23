@@ -11,7 +11,8 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (checked 2026-11-
 
 Frames used (dataset id → app exercise): 1760 goblet-squat · 0662 push-up · 3211 knee-push-up ·
 0294 biceps-curl · 1459 romanian-deadlift · 0292 one-arm-row · 0405 shoulder-press ·
-0334 lateral-raise · 0381 reverse-lunge · 3013 glute-bridge
+0334 lateral-raise · 0381 reverse-lunge · 3013 glute-bridge ·
+0276 dead-bug · 0659 wall-push-up
 
 Status: prototype use only. Each animation needs review by a qualified person before production
 (see Docs/RESEARCH.md R-02 and Docs/DECISIONS.md).

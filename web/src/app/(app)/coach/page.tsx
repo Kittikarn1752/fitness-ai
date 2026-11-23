@@ -20,7 +20,7 @@ const SAMPLES: Record<string, Msg> = {
       th: "เข้าใจครับ ลองสลับเป็นท่าที่ลดแรงกดที่เข้า เช่นด้านล่างนี้ และเคลื่อนไหวในช่วงที่ไม่เจ็บ",
       en: "Got it. Try one of these lower-knee-stress options and stay in a pain-free range.",
     },
-    swaps: ["glute-bridge", "bodyweight-squat"],
+    swaps: ["glute-bridge", "romanian-deadlift"],
     note: { th: "ถ้าเจ็บแปลบหรือเป็นต่อเนื่อง ควรปรึกษาผู้เชี่ยวชาญ", en: "If pain is sharp or keeps coming back, please see a qualified professional." },
   },
   plan: {

@@ -354,7 +354,7 @@ export default function Landing() {
                 <p className="tabular font-display text-8xl font-semibold leading-none">24</p>
                 <div className="text-right">
                   <p className="tabular font-display text-2xl">0:38</p>
-                  <p className="text-sm text-fg-2">{t("สควอท · 60 วิ", "Squat · 60s")}</p>
+                  <p className="text-sm text-fg-2">{t("สควอทถือดัมเบล · 60 วิ", "Goblet squat · 60s")}</p>
                 </div>
               </div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-surface-3">

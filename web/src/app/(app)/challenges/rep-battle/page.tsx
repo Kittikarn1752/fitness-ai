@@ -9,8 +9,8 @@ import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { byId } from "@/mock/exercises";
 
-const MOVES = ["bodyweight-squat", "push-up", "biceps-curl", "glute-bridge"];
-const BEST: Record<string, number> = { "bodyweight-squat": 31, "push-up": 14, "biceps-curl": 26, "glute-bridge": 28 };
+const MOVES = ["goblet-squat", "push-up", "biceps-curl", "glute-bridge"];
+const BEST: Record<string, number> = { "goblet-squat": 31, "push-up": 14, "biceps-curl": 26, "glute-bridge": 28 };
 
 type Phase = "setup" | "countdown" | "live" | "result";
 

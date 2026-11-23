@@ -43,7 +43,7 @@ function SessionInner() {
   const dayId = params.get("day") ?? `d${TODAY_DOW}`;
   const day = plan.find((d) => d.id === dayId) ?? plan[TODAY_DOW];
   const list: Exercise[] = useMemo(
-    () => (day.exercises.length ? day.exercises : ["glute-bridge", "plank"]).map((id) => byId(id)!).filter(Boolean),
+    () => (day.exercises.length ? day.exercises : ["glute-bridge", "dead-bug"]).map((id) => byId(id)!).filter(Boolean),
     [day.exercises],
   );
   const totalSets = list.reduce((a, e) => a + e.sets, 0);
