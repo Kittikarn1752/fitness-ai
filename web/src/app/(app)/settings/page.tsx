@@ -8,6 +8,7 @@ import { Avatar } from "@/components/shell";
 import { Button, Chip, cx, Dialog, Segmented, Stepper, Switch } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs, type Goal, type Locale, type ThemeId } from "@/lib/prefs";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { EQUIPMENT_LABEL } from "@/mock/exercises";
 import { DOW } from "@/mock/plan";
 import { EQUIPMENT_CHOICES, LIMITATIONS } from "@/mock/profile";
@@ -176,9 +177,17 @@ export default function SettingsPage() {
               <Button variant="secondary" onClick={exportData}>
                 <Download className="size-4" aria-hidden /> {t("ส่งออกข้อมูลของฉัน", "Export my data")}
               </Button>
-              <Button variant="secondary" onClick={() => { set({ signedIn: false }); router.push("/"); }}>
-                <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
-              </Button>
+              {isSupabaseConfigured() ? (
+                <form action="/auth/signout" method="post">
+                  <Button type="submit" variant="secondary">
+                    <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
+                  </Button>
+                </form>
+              ) : (
+                <Button variant="secondary" onClick={() => { set({ signedIn: false }); router.push("/"); }}>
+                  <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
+                </Button>
+              )}
               <Button variant="danger" onClick={() => setConfirmDelete(true)}>
                 <Trash2 className="size-4" aria-hidden /> {t("ลบบัญชี", "Delete account")}
               </Button>

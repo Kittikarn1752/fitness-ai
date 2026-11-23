@@ -15,6 +15,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isSupabaseConfigured } from "./supabase/config";
+import { supabaseBrowser } from "./supabase/client";
 
 export type ThemeId = "obsidian" | "wellness" | "neon";
 export type Locale = "th" | "en";
@@ -126,6 +128,15 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPrefs(load());
     setReady(true);
+  }, []);
+
+  // Real auth (when Supabase env is set): the session decides "signedIn", not local mock state.
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    const sb = supabaseBrowser();
+    sb.auth.getSession().then(({ data }) => setPrefs((p) => ({ ...p, signedIn: !!data.session })));
+    const { data } = sb.auth.onAuthStateChange((_e, session) => setPrefs((p) => ({ ...p, signedIn: !!session })));
+    return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {

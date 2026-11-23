@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Button, Dialog } from "./ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
 /** Neutral "G" glyph — production must use Google's official branded sign-in button. */
 function GGlyph() {
@@ -30,10 +32,21 @@ export function GoogleButton({
   const router = useRouter();
   const { prefs, set } = usePrefs();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const real = isSupabaseConfigured();
+  const start = async () => {
+    if (!real) return setOpen(true);
+    setBusy(true);
+    const { error } = await supabaseBrowser().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) setBusy(false);
+  };
 
   return (
     <>
-      <Button size={size} variant={variant} className={full ? "w-full" : undefined} onClick={() => setOpen(true)}>
+      <Button size={size} variant={variant} className={full ? "w-full" : undefined} onClick={start} disabled={busy} aria-busy={busy}>
         {variant === "primary" && <GGlyph />}
         {label ?? t("ดำเนินการต่อด้วย Google", "Continue with Google")}
       </Button>

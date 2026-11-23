@@ -55,3 +55,4 @@
 | Date | Slice | What ran | Result |
 |---|---|---|---|
 | 2026-11-22/23 | Stage 1 prototype | `tsc`, `eslint`, `next build`; manual browser checks (3 viewports, 3 themes) | Pass (manual only; no automated tests yet) |
+| 2026-11-23 | S1 foundation (demo mode, no Supabase values yet) | `vitest run` (7 tests: protected-route matcher, plan rules), `tsc`, `eslint`, `next build` (proxy + auth routes compiled) | Pass. **Not run:** pgTAP RLS test `supabase/tests/profiles_rls.test.sql` (needs local Supabase/Docker); real Google sign-in (needs owner setup) |

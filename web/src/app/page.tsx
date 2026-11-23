@@ -690,12 +690,31 @@ function FinalCall() {
   );
 }
 
+/** Shows why the visitor landed here after a protected-route redirect or a failed sign-in. */
+function SignInNotice() {
+  const t = useT();
+  const [reason, setReason] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReason(new URLSearchParams(window.location.search).get("signin"));
+  }, []);
+  if (reason !== "required" && reason !== "failed") return null;
+  return (
+    <div role="status" className="fixed inset-x-4 top-20 z-50 mx-auto max-w-md rounded-full border border-line bg-surface-1/90 px-5 py-3 text-center text-sm shadow-2xl backdrop-blur">
+      {reason === "required"
+        ? t("กรุณาเข้าสู่ระบบด้วย Google ก่อนเข้าแอป", "Please sign in with Google to open the app")
+        : t("เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง", "Sign-in didn't work — please try again")}
+    </div>
+  );
+}
+
 /* ================================================================== */
 export default function Landing() {
   const t = useT();
   return (
     <div className="min-h-dvh overflow-x-clip">
       <SmoothScroll />
+      <SignInNotice />
       <Nav />
       <main id="main">
         <Hero />

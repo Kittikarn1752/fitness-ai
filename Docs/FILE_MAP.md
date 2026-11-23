@@ -35,3 +35,10 @@ This is the intended documentation map. Update the source-code section after the
 | `web/src/app/globals.css` | Semantic tokens for the 3 themes + cinematic utilities |
 | `research/pose-bench/` | Camera-phase research bench (models/media git-ignored) |
 | `.claude/launch.json` | Preview config (`prototype`, port 3000) |
+| `web/src/proxy.ts` | Session refresh + server-side protection of private routes (no-op in demo mode) |
+| `web/src/lib/supabase/` | `config` (env + protected paths), `client` (browser), `server` (RLS-bound server client) |
+| `web/src/app/auth/` | `callback` (OAuth code exchange), `signout` |
+| `web/.env.example` | Env placeholders (real values only in `web/.env.local`, git-ignored) |
+| `supabase/migrations/` | SQL migrations (apply via Supabase SQL Editor or CLI) |
+| `supabase/tests/` | pgTAP RLS tests (need local Supabase) |
+| `Docs/SETUP_SUPABASE.md` | Owner's step-by-step Supabase Cloud + Google OAuth setup (Thai) |
