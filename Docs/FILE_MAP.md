@@ -41,4 +41,7 @@ This is the intended documentation map. Update the source-code section after the
 | `web/.env.example` | Env placeholders (real values only in `web/.env.local`, git-ignored) |
 | `supabase/migrations/` | SQL migrations (apply via Supabase SQL Editor or CLI) |
 | `supabase/tests/` | pgTAP RLS tests (need local Supabase) |
+| `supabase/seed/exercises.sql` | Generated exercise catalog seed (`node web/scripts/gen-exercise-seed.mts`) |
+| `web/src/server/` | Server actions (`profile.ts`, `exercises.ts`) — RLS-bound, zod-validated |
+| `web/src/lib/catalog.tsx` | Exercise catalog provider (DB in real mode, mock in demo mode) |
 | `Docs/SETUP_SUPABASE.md` | Owner's step-by-step Supabase Cloud + Google OAuth setup (Thai) |

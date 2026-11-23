@@ -48,6 +48,9 @@ export type Exercise = {
   safety: L;
   easier: L;
   harder: L;
+  /** catalog metadata (database); mock data leaves these unset = pending */
+  source?: string | null;
+  reviewStatus?: "pending" | "approved";
 };
 
 export const MUSCLE_LABEL: Record<Muscle, L> = {

@@ -11,19 +11,25 @@ import { usePlan } from "@/components/quest";
 import { Badge, Button, ButtonLink, Dialog, ProtoNote, Segmented } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
-import { byId, EQUIPMENT_LABEL, groupsFor, LEVEL_LABEL, MUSCLE_LABEL, repsLabel } from "@/mock/exercises";
+import { EQUIPMENT_LABEL, groupsFor, LEVEL_LABEL, MUSCLE_LABEL, repsLabel } from "@/mock/exercises";
+import { useCatalog } from "@/lib/catalog";
 import { DOW } from "@/mock/plan";
 
 export default function ExerciseDetail() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
-  const e = byId(id);
+  const catalog = useCatalog();
+  const e = catalog.byId(id);
   const { prefs, set } = usePrefs();
   const plan = usePlan();
   const labels = useBodyMapLabels();
   const [view, setView] = useState<"loop" | "steps">("loop");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
+
+  if (!e && catalog.status === "loading") {
+    return <div className="card h-[60vh] animate-pulse" aria-busy="true" aria-label={t("กำลังโหลด", "Loading")} />;
+  }
 
   if (!e) {
     return (
@@ -180,7 +186,10 @@ export default function ExerciseDetail() {
           </div>
           <p className="flex items-center gap-2 text-sm text-fg-3">
             <BookOpenCheck className="size-4" aria-hidden />
-            {t("แหล่งอ้างอิง: รอตรวจสอบ", "Source: pending verification")}
+            {e.source ? `${t("แหล่งอ้างอิง", "Source")}: ${e.source}` : t("แหล่งอ้างอิง: รอตรวจสอบ", "Source: pending verification")}
+            <Badge tone={e.reviewStatus === "approved" ? "success" : "warning"} className="ml-1">
+              {e.reviewStatus === "approved" ? t("ตรวจเนื้อหาแล้ว", "Content reviewed") : t("เนื้อหารอตรวจสอบ", "Content pending review")}
+            </Badge>
           </p>
           <ProtoNote>{t("เนื้อหาท่าเป็นตัวอย่างเพื่อรีวิวดีไซน์ ต้องตรวจสอบกับแหล่งอ้างอิงที่น่าเชื่อถือก่อนใช้งานจริง", "Exercise content is sample copy for design review and must be verified against credible sources before launch.")}</ProtoNote>
         </section>

@@ -9,7 +9,8 @@ import { Button, Chip, cx } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
-import { EQUIPMENT_LABEL, EXERCISES, GROUP_LABEL, LEVEL_LABEL, type MuscleGroup } from "@/mock/exercises";
+import { EQUIPMENT_LABEL, GROUP_LABEL, LEVEL_LABEL, type MuscleGroup } from "@/mock/exercises";
+import { useCatalog } from "@/lib/catalog";
 
 const GROUPS = Object.keys(GROUP_LABEL) as MuscleGroup[];
 const EQUIP: EquipmentId[] = ["bodyweight", "dumbbells", "bench", "mat"];
@@ -22,13 +23,14 @@ export default function LibraryPage() {
   const [equip, setEquip] = useState<EquipmentId[]>([]);
   const [level, setLevel] = useState<number | null>(null);
   const [mine, setMine] = useState(false);
+  const catalog = useCatalog();
 
   const flip = <V,>(arr: V[], v: V) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const labels = { ...Object.fromEntries(GROUPS.map((g) => [g, t.l(GROUP_LABEL[g])])), front: t("ด้านหน้า", "Front"), back: t("ด้านหลัง", "Back") } as Record<MuscleGroup, string> & { front: string; back: string };
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return EXERCISES.filter((e) => {
+    return catalog.list.filter((e) => {
       if (needle && !`${e.name.th} ${e.name.en}`.toLowerCase().includes(needle)) return false;
       if (groups.length && !e.group.some((g) => groups.includes(g))) return false;
       if (equip.length && !e.equipment.some((x) => equip.includes(x))) return false;
@@ -36,7 +38,7 @@ export default function LibraryPage() {
       if (mine && !e.equipment.every((x) => x === "bodyweight" || x === "mat" || x === "bench" || prefs.profile.equipment.includes(x))) return false;
       return true;
     });
-  }, [q, groups, equip, level, mine, prefs.profile.equipment]);
+  }, [catalog.list, q, groups, equip, level, mine, prefs.profile.equipment]);
 
   const active = groups.length + equip.length + (level ? 1 : 0) + (mine ? 1 : 0) + (q ? 1 : 0);
   const clear = () => {
@@ -110,7 +112,24 @@ export default function LibraryPage() {
             )}
           </div>
 
-          {results.length === 0 ? (
+          {catalog.status === "loading" ? (
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label={t("กำลังโหลดคลังท่า", "Loading the library")}>
+              {Array.from({ length: 8 }).map((_, i) => (
+                <li key={i} className="card animate-pulse p-2">
+                  <div className="aspect-[5/4] rounded-[12px] bg-surface-2" />
+                  <div className="mx-2 mb-2 mt-4 h-4 w-2/3 rounded bg-surface-2" />
+                </li>
+              ))}
+            </ul>
+          ) : catalog.status === "error" ? (
+            <div className="card grid place-items-center px-6 py-16 text-center" role="alert">
+              <p className="font-display text-xl font-semibold">{t("โหลดคลังท่าไม่สำเร็จ", "Couldn't load the library")}</p>
+              <p className="mt-1 text-fg-2">{t("ตรวจการเชื่อมต่อแล้วลองอีกครั้ง", "Check your connection and try again.")}</p>
+              <Button variant="secondary" className="mt-5" onClick={catalog.retry}>
+                {t("ลองอีกครั้ง", "Try again")}
+              </Button>
+            </div>
+          ) : results.length === 0 ? (
             <div className="card grid place-items-center px-6 py-16 text-center">
               <SearchX className="size-10 text-fg-3" aria-hidden />
               <p className="font-display mt-4 text-xl font-semibold">{t("ไม่พบท่าที่ตรงกับตัวกรอง", "No exercises match these filters")}</p>
