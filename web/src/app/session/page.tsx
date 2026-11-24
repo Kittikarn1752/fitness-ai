@@ -9,7 +9,10 @@ import { usePlan } from "@/components/quest";
 import { Button, ButtonLink, cx, Dialog, Tally } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
+import { useCatalog } from "@/lib/catalog";
+import { usePlanStore } from "@/lib/plan-store";
 import { usePrefs } from "@/lib/prefs";
+import { confirmSet, finishSession, startSession } from "@/server/session";
 import { byId, repsLabel, type Exercise } from "@/mock/exercises";
 import { todayDay } from "@/mock/plan";
 import { flameState, QUEST_TASKS, STREAK_DAYS } from "@/mock/quests";
@@ -38,14 +41,19 @@ function SessionInner() {
   const t = useT();
   const router = useRouter();
   const params = useSearchParams();
-  const { prefs, ready, set: setPrefs } = usePrefs();
+  const { prefs, ready, set: setPrefs, real } = usePrefs();
   const plan = usePlan();
+  const planStore = usePlanStore();
+  const catalog = useCatalog();
+  const useServer = real && prefs.signedIn;
+  const [serverId, setServerId] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState(false);
   const today = todayDay(plan);
   const dayId = params.get("day") ?? today.id;
   const day = plan.find((d) => d.id === dayId) ?? today;
   const list: Exercise[] = useMemo(
-    () => (day.exercises.length ? day.exercises : ["glute-bridge", "dead-bug"]).map((id) => byId(id)!).filter(Boolean),
-    [day.exercises],
+    () => (day.exercises.length ? day.exercises : ["glute-bridge", "dead-bug"]).map((id) => catalog.byId(id) ?? byId(id)!).filter(Boolean),
+    [day.exercises, catalog],
   );
   const totalSets = list.reduce((a, e) => a + e.sets, 0);
 
@@ -76,6 +84,21 @@ function SessionInner() {
     } catch {}
   }, [s, restored, dayId]);
 
+  // Real mode: open (or resume today's) server session for this plan day
+  useEffect(() => {
+    // wait for the real plan: before it loads, "today" is only a preview guess
+    if (!useServer || !restored || serverId || planStore.status !== "ready") return;
+    let cancelled = false;
+    startSession({ dow: day.dow }).then((res) => {
+      if (cancelled) return;
+      if (res.ok) setServerId(res.data.id);
+      else setSyncError(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [useServer, restored, serverId, day.dow, planStore.status]);
+
   // Ticking clock
   useEffect(() => {
     if (s.paused || s.phase === "done") return;
@@ -105,7 +128,19 @@ function SessionInner() {
     [list],
   );
 
+  const sRef = useRef(s);
+  useEffect(() => {
+    sRef.current = s;
+  });
   const doneSet = useCallback(() => {
+    const p0 = sRef.current;
+    const e0 = list[p0.ex];
+    if (useServer && serverId && e0) {
+      // only confirmed sets are stored; a failed save is surfaced, never guessed
+      confirmSet({ sessionId: serverId, exerciseId: e0.id, setNo: p0.set, reps: e0.reps, holdSec: e0.reps === null ? (e0.holdSec ?? 30) : null }).then((r) => {
+        if (!r.ok) setSyncError(true);
+      });
+    }
     setS((p) => {
       const e = list[p.ex];
       const n = { ...p, setsDone: p.setsDone + 1, holdLeft: null };
@@ -113,7 +148,7 @@ function SessionInner() {
       if (last) return { ...n, phase: "done" };
       return { ...n, phase: "rest", restLeft: e.restSec, restTotal: e.restSec };
     });
-  }, [list]);
+  }, [list, useServer, serverId]);
 
   // auto-advance when rest ends; auto-complete a hold
   useEffect(() => {
@@ -142,11 +177,18 @@ function SessionInner() {
   useEffect(() => {
     if (s.phase === "done" && !recorded.current && s.setsDone > 0) {
       recorded.current = true;
+      if (useServer && serverId) {
+        finishSession({ sessionId: serverId, elapsedS: Math.min(86400, s.elapsed) }).then((r) => {
+          if (!r.ok) setSyncError(true);
+          planStore.refresh();
+        });
+      }
       setPrefs({
         questDone: Array.from(new Set([...prefs.questDone, "workout"])),
         completedSessions: prefs.completedSessions + 1,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.phase, s.setsDone, prefs.questDone, prefs.completedSessions, setPrefs]);
 
   // keyboard: Space = primary action, P = pause
@@ -224,6 +266,11 @@ function SessionInner() {
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
       <p aria-live="polite" className="sr-only">{announce}</p>
+      {syncError && (
+        <p role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-full border border-warning/40 bg-surface-1/95 px-4 py-2 text-center text-sm text-warning shadow-2xl backdrop-blur">
+          {t("บันทึกบางส่วนไม่สำเร็จ — เซ็ตที่ยืนยันแล้วบนเครื่องยังอยู่ ลองใหม่เมื่อออนไลน์", "Some progress couldn't be saved — your confirmed sets are kept on this device.")}
+        </p>
+      )}
       {/* phase-reactive light: warm key light while working, cool calm light while resting */}
       <div aria-hidden className="grain pointer-events-none fixed inset-0 -z-10">
         <div className={cx("absolute inset-0 transition-opacity duration-1000", s.phase === "work" ? "opacity-100" : "opacity-0")} style={{ background: "radial-gradient(60% 65% at 30% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%)" }} />
@@ -372,6 +419,7 @@ function SessionInner() {
                 variant="secondary"
                 onClick={() => {
                   try { sessionStorage.removeItem(KEY); } catch {}
+                  if (useServer && serverId) void finishSession({ sessionId: serverId, elapsedS: Math.min(86400, s.elapsed) });
                   router.push("/home");
                 }}
               >

@@ -69,6 +69,14 @@ function toDays(rows: DayRow[], todayDow: number): PlanDay[] {
     }));
 }
 
+/** Days with a completed workout this week (from workout_sessions) are shown as "done". */
+async function withDone(sb: SB, weekStartDate: string, days: PlanDay[]): Promise<PlanDay[]> {
+  const res = await sb.from("workout_sessions").select("dow").eq("week_start_date", weekStartDate).eq("status", "completed");
+  if (res.error || !res.data?.length) return days;
+  const done = new Set(res.data.map((r) => r.dow as number));
+  return days.map((d) => (d.kind !== "rest" && done.has(d.dow) ? { ...d, status: "done" } : d));
+}
+
 async function createPlan(sb: SB, uid: string, weekStartDate: string, days: PlanDay[], hash: string) {
   const plan = await sb
     .from("plans")
@@ -109,7 +117,8 @@ export async function getMyPlan(): Promise<Result<MyPlan>> {
       const rows = days.data as DayRow[];
       const anyEdited = rows.some((r) => r.edited);
       if (existing.data.inputs_hash === hash || anyEdited) {
-        return { ok: true, data: { days: toDays(rows, info.todayDow), weekStartDate: info.weekStartDate, todayDow: info.todayDow } };
+        const days = await withDone(sb, info.weekStartDate, toDays(rows, info.todayDow));
+        return { ok: true, data: { days, weekStartDate: info.weekStartDate, todayDow: info.todayDow } };
       }
       // inputs changed and nothing was edited by hand → rebuild silently
       const del = await sb.from("plans").delete().eq("id", existing.data.id);
@@ -118,7 +127,7 @@ export async function getMyPlan(): Promise<Result<MyPlan>> {
 
     const days = generateWeek(engine, catalog, info.todayDow);
     await createPlan(sb, uid, info.weekStartDate, days, hash);
-    return { ok: true, data: { days, weekStartDate: info.weekStartDate, todayDow: info.todayDow } };
+    return { ok: true, data: { days: await withDone(sb, info.weekStartDate, days), weekStartDate: info.weekStartDate, todayDow: info.todayDow } };
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }

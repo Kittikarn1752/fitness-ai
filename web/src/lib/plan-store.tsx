@@ -20,6 +20,8 @@ type PlanCtx = {
   /** replace the exercise list of one day (manual edit) */
   writeDay: (dayId: string, exerciseIds: string[]) => Promise<boolean>;
   regenerate: () => Promise<boolean>;
+  /** refetch from the server (e.g. after finishing a workout) */
+  refresh: () => void;
 };
 
 const Ctx = createContext<PlanCtx | null>(null);
@@ -31,6 +33,8 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   const [server, setServer] = useState<MyPlan | null>(null);
   const [status, setStatus] = useState<PlanCtx["status"]>("loading");
   const [saving, setSaving] = useState(false);
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const p = prefs.profile;
   const inputsKey = JSON.stringify([p.goal, p.experience, p.pushups, p.frequency, p.weekStart, p.equipment, p.limitations]);
 
@@ -50,7 +54,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
     // refetch when engine inputs change (settings) — the server rebuilds unedited plans
-  }, [useServer, inputsKey]);
+  }, [useServer, inputsKey, version]);
 
   // "today" is read on the client after mount (no Date() during prerender)
   const [todayDow, setTodayDow] = useState(-1);
@@ -94,9 +98,9 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   }, [useServer, set]);
 
   const value = useMemo<PlanCtx>(() => {
-    if (!useServer) return { days: buildPlan(prefs.profile, prefs.planOrder), status: "ready", saving, writeDay, regenerate };
-    return { days: server?.days ?? preview, status, saving, writeDay, regenerate };
-  }, [useServer, prefs.profile, prefs.planOrder, server, preview, status, saving, writeDay, regenerate]);
+    if (!useServer) return { days: buildPlan(prefs.profile, prefs.planOrder), status: "ready", saving, writeDay, regenerate, refresh };
+    return { days: server?.days ?? preview, status, saving, writeDay, regenerate, refresh };
+  }, [useServer, prefs.profile, prefs.planOrder, server, preview, status, saving, writeDay, regenerate, refresh]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
