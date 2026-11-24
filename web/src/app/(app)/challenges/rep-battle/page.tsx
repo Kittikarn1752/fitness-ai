@@ -1,28 +1,70 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Grid3x3, Hourglass, RotateCcw } from "lucide-react";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
 import { Badge, Button, ButtonLink, Chip, cx, ProtoNote } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
-import { useT } from "@/lib/i18n";
+import { BATTLE_DURATIONS, BATTLE_MOVES, boardKey, maxReps, type BattleDuration, type BattleMove } from "@/lib/battle";
+import { useT, type L } from "@/lib/i18n";
+import { usePrefs } from "@/lib/prefs";
 import { byId } from "@/mock/exercises";
+import { getMyBattleBests, saveBattle } from "@/server/battle";
 
-const MOVES = ["goblet-squat", "push-up", "biceps-curl", "glute-bridge"];
-const BEST: Record<string, number> = { "goblet-squat": 31, "push-up": 14, "biceps-curl": 26, "glute-bridge": 28 };
+/** Demo-mode sample bests (no Supabase configured). */
+const DEMO_BEST: Record<string, number> = { "goblet-squat": 31, "push-up": 14, "biceps-curl": 26, "glute-bridge": 28 };
 
 type Phase = "setup" | "countdown" | "live" | "result";
+type Save = { state: "idle" | "saving" | "saved" | "error" | "too_soon" | "zero"; previousBest?: number };
+
+const SAVE_MSG: Partial<Record<Save["state"], L>> = {
+  saving: { th: "กำลังบันทึกคะแนน…", en: "Saving your score…" },
+  error: { th: "บันทึกคะแนนไม่สำเร็จ ลองอีกรอบได้", en: "Couldn't save the score. Try another round." },
+  too_soon: { th: "เร็วเกินไปนิด รอสักครู่แล้วค่อยแข่งรอบใหม่ (รอบนี้ไม่ถูกบันทึก)", en: "A bit too quick — wait a moment before the next round (this one wasn't saved)." },
+  zero: { th: "ยังไม่มีครั้งที่นับ รอบนี้ไม่บันทึก", en: "No reps counted, so this round isn't saved." },
+};
 
 export default function RepBattlePage() {
   const t = useT();
-  const [move, setMove] = useState(MOVES[0]);
-  const [secs, setSecs] = useState(60);
+  const { real, synced } = usePrefs();
+  const [move, setMove] = useState<BattleMove>(BATTLE_MOVES[0]);
+  const [secs, setSecs] = useState<BattleDuration>(60);
   const [phase, setPhase] = useState<Phase>("setup");
   const [count, setCount] = useState(3);
   const [left, setLeft] = useState(60);
   const [reps, setReps] = useState(0);
+  const [bests, setBests] = useState<Record<string, number>>({});
+  const [save, setSave] = useState<Save>({ state: "idle" });
+  const savedRound = useRef(0);
+  const round = useRef(0);
   const e = byId(move)!;
+
+  // real mode: personal bests come from the server
+  useEffect(() => {
+    if (!real || !synced) return;
+    getMyBattleBests().then((r) => r.ok && setBests(r.data));
+  }, [real, synced]);
+  const best = real ? (bests[boardKey(move, secs)] ?? 0) : DEMO_BEST[move];
+  // compare the finished round with the best from BEFORE it was saved
+  const before = real ? (save.previousBest ?? best) : best;
+
+  // save once per finished round (real mode)
+  useEffect(() => {
+    if (phase !== "result" || !real || savedRound.current === round.current) return;
+    savedRound.current = round.current;
+    if (reps === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSave({ state: "zero" });
+      return;
+    }
+    setSave({ state: "saving" });
+    saveBattle({ exercise: move, duration: secs, reps }).then((r) => {
+      if (!r.ok) return setSave({ state: r.error === "too_soon" ? "too_soon" : "error" });
+      setSave({ state: "saved", previousBest: r.data.previousBest });
+      setBests((b) => ({ ...b, [boardKey(move, secs)]: Math.max(b[boardKey(move, secs)] ?? 0, reps) }));
+    });
+  }, [phase, real, reps, move, secs]);
 
   useEffect(() => {
     if (phase !== "countdown" && phase !== "live") return;
@@ -38,7 +80,13 @@ export default function RepBattlePage() {
     if (phase === "live" && left <= 0) setPhase("result");
   }, [phase, count, left, secs]);
 
-  const start = () => { setReps(0); setCount(3); setPhase("countdown"); };
+  const start = () => {
+    round.current += 1;
+    setSave({ state: "idle" });
+    setReps(0);
+    setCount(3);
+    setPhase("countdown");
+  };
 
   return (
     <div className="space-y-6">
@@ -58,7 +106,7 @@ export default function RepBattlePage() {
               <div>
                 <p className="mb-3 font-medium">{t("เลือกท่า", "Choose a move")}</p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {MOVES.map((id) => {
+                  {BATTLE_MOVES.map((id) => {
                     const x = byId(id)!;
                     return (
                       <button key={id} aria-pressed={move === id} onClick={() => setMove(id)} className={cx("rounded-[var(--radius-card)] border p-2 text-left transition-colors", move === id ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-2")}>
@@ -72,13 +120,17 @@ export default function RepBattlePage() {
               <div>
                 <p className="mb-3 font-medium">{t("เวลา", "Time limit")}</p>
                 <div className="flex gap-2">
-                  {[30, 60, 90].map((n) => (
+                  {BATTLE_DURATIONS.map((n) => (
                     <Chip key={n} selected={secs === n} onClick={() => setSecs(n)}>{n} {t("วินาที", "sec")}</Chip>
                   ))}
                 </div>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-fg-2">{t(`สถิติของคุณ: ${BEST[move]} ครั้ง`, `Your best: ${BEST[move]} reps`)}</p>
+                <p className="text-fg-2">
+                  {best > 0
+                    ? t(`สถิติของคุณ (${secs} วิ): ${best} ครั้ง`, `Your best (${secs}s): ${best} reps`)
+                    : t("ยังไม่มีสถิติสำหรับท่านี้ — รอบแรกคือสถิติแรก!", "No record yet for this one — your first round sets it!")}
+                </p>
                 <Button size="xl" onClick={start}>{t("เริ่มแข่ง", "Start battle")}</Button>
               </div>
             </div>
@@ -99,7 +151,7 @@ export default function RepBattlePage() {
                 <p className="tabular font-display text-[120px] font-semibold leading-none" aria-live="polite">{reps}</p>
                 <p className="text-fg-2">{t("ครั้ง", "reps")} · {t.l(e.name).replace(/\s*\(.*\)/, "")}</p>
                 <button
-                  onClick={() => setReps((r) => r + 1)}
+                  onClick={() => setReps((r) => Math.min(r + 1, maxReps(secs)))}
                   className="live-glow mt-6 grid size-36 place-items-center justify-self-center rounded-full bg-hot font-display text-lg font-semibold text-on-accent transition-transform active:scale-95 mx-auto"
                 >
                   {t("แตะทุกครั้ง", "Tap each rep")}
@@ -112,18 +164,26 @@ export default function RepBattlePage() {
             <div className="mt-8 text-center">
               <p className="text-fg-2">{t.l(e.name)} · {secs} {t("วินาที", "sec")}</p>
               <p className="tabular font-display mt-2 text-[110px] font-semibold leading-none">{reps}</p>
-              <p className="mt-2 text-lg">
-                {reps > BEST[move] ? t("สถิติใหม่!", "New personal best!") : t(`อีก ${BEST[move] - reps + 1} ครั้งจะทำลายสถิติ`, `${BEST[move] - reps + 1} more to beat your best`)}
-              </p>
+              {(!real || save.state === "saved") && reps > 0 && (
+                <p className="mt-2 text-lg">
+                  {reps > before ? t("สถิติใหม่!", "New personal best!") : t(`อีก ${before - reps + 1} ครั้งจะทำลายสถิติ`, `${before - reps + 1} more to beat your best`)}
+                </p>
+              )}
+              {real && SAVE_MSG[save.state] && (
+                <p className={cx("mt-2", save.state === "saving" ? "text-fg-2" : "text-fg")} role="status">{t.l(SAVE_MSG[save.state]!)}</p>
+              )}
+              {real && save.state === "saved" && (
+                <p className="mt-1 text-sm text-fg-3">{t("บันทึกแล้ว · คะแนนแบบรายงานเอง", "Saved · self-reported score")}</p>
+              )}
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button size="lg" onClick={start}><RotateCcw className="size-5" aria-hidden /> {t("อีกรอบ", "Again")}</Button>
+                <Button size="lg" onClick={start} disabled={save.state === "saving"}><RotateCcw className="size-5" aria-hidden /> {t("อีกรอบ", "Again")}</Button>
                 <Button size="lg" variant="secondary" onClick={() => setPhase("setup")}>{t("เปลี่ยนท่า", "Change move")}</Button>
                 <ButtonLink size="lg" variant="ghost" href="/challenges/leaderboard">{t("ดูกระดานผู้นำ", "Leaderboard")}</ButtonLink>
               </div>
             </div>
           )}
           <ProtoNote className="mt-8">
-            {t("ต้นแบบนี้นับด้วยการแตะเอง การนับด้วยกล้องจะมาในเฟสสุดท้าย คะแนนที่นับเองจะติดป้าย “รายงานเอง”", "Manual tap counting in this prototype. Camera counting comes in the final phase; manual scores are labelled “self-reported”.")}
+            {t("ตอนนี้นับด้วยการแตะเอง คะแนนจึงติดป้าย “รายงานเอง” การนับด้วยกล้องจะมาในเฟสสุดท้าย", "Reps are counted by tapping for now, so scores are labelled “self-reported”. Camera counting comes in the final phase.")}
           </ProtoNote>
         </section>
 

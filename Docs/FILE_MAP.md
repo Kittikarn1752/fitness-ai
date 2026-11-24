@@ -42,12 +42,13 @@ This is the intended documentation map. Update the source-code section after the
 | `supabase/migrations/` | SQL migrations (apply via Supabase SQL Editor or CLI) |
 | `supabase/tests/` | pgTAP RLS tests (need local Supabase) |
 | `supabase/seed/exercises.sql` | Generated exercise catalog seed (`node web/scripts/gen-exercise-seed.mts`) |
-| `web/src/server/` | Server actions (`profile.ts`, `exercises.ts`, `plan.ts`, `session.ts`, `quest.ts`) — RLS-bound, zod-validated |
+| `web/src/server/` | Server actions (`profile.ts`, `exercises.ts`, `plan.ts`, `session.ts`, `quest.ts`, `battle.ts`) — RLS-bound, zod-validated |
 | `web/src/lib/plan-engine.ts` | Deterministic weekly plan engine + `weekInfo` (user timezone/week start) |
 | `web/src/lib/plan-store.tsx` | Plan provider (server plan in real mode, demo week otherwise) |
 | `web/src/lib/streak.ts` | Flame/streak rules, local date + midnight cutoff (pure, tested) |
 | `web/src/lib/quest-store.tsx` | Quest/flame provider (server in real mode, mock in demo) |
 | `web/src/app/api/coach/route.ts` | AI coach route: auth, 18+, daily cap, Gemini streaming (server only) |
 | `web/src/lib/coach-prompt.ts` | Coach request schema + prompt builder (generic context only, tested) |
+| `web/src/lib/battle.ts` | Rep Battle moves, durations, plausibility cap (tested) |
 | `web/src/lib/catalog.tsx` | Exercise catalog provider (DB in real mode, mock in demo mode) |
 | `Docs/SETUP_SUPABASE.md` | Owner's step-by-step Supabase Cloud + Google OAuth setup (Thai) |
