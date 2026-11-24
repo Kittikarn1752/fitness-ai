@@ -51,6 +51,13 @@ describe("rep counters", () => {
     expect(run("squat", reps(4, 175, 95), (a, t) => frame(t, { left: { knee: a } })).reps).toBe(4);
     expect(run("squat", reps(4, 175, 140), (a, t) => frame(t, { left: { knee: a } })).reps).toBe(0);
   });
+  it("counts a two-arm curl once (both elbows together), not twice", () => {
+    const tr = reps(3, 160, 40);
+    const c = createCounter("curl");
+    let s = c.step(null);
+    tr.forEach((a, i) => (s = c.step(frame(i / 15, { left: { elbow: a, armVis: 0.9 }, right: { elbow: a + 3, armVis: 0.9 } }))));
+    expect(s.reps).toBe(3);
+  });
   it("counts curls per arm (alternating)", () => {
     const tr = reps(3, 160, 40);
     const c = createCounter("curl");
@@ -58,6 +65,7 @@ describe("rep counters", () => {
     tr.forEach((a, i) => (s = c.step(frame(i / 15, { left: { elbow: a, armVis: 0.9 }, right: { elbow: tr[(i + 12) % tr.length], armVis: 0.9 } }))));
     expect(s.perSide.left).toBe(3);
     expect(s.perSide.right).toBeGreaterThanOrEqual(2);
+    expect(s.reps).toBe(s.perSide.left + s.perSide.right); // 0.8 s apart → not merged
   });
   it("never counts on unclear frames ('view unclear')", () => {
     const r = run("pushup", reps(5, 165, 80), (a, t) => frame(t, { left: { elbow: a, armVis: 0.2 }, tilt: 80 }));

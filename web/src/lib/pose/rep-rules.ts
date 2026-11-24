@@ -86,7 +86,7 @@ export const RULES: Record<Kind, Rule> = {
  * minRepSec: fastest allowed rep. maxDegPerSec: faster joint "jumps" are glitches (scene cut, person
  * leaving frame) and are treated as unclear (R-01 bench: a cross-fade produced a false squat).
  */
-export const DEFAULTS = { minVis: 0.5, confirmFrames: 2, minRepSec: 0.4, maxDegPerSec: 600 };
+export const DEFAULTS = { minVis: 0.5, confirmFrames: 2, minRepSec: 0.4, maxDegPerSec: 600, mergeSec: 0.6 };
 
 type Track = {
   phase: "up" | "down" | "unknown";
@@ -107,6 +107,8 @@ export function createCounter(kind: Kind, opts: Partial<typeof DEFAULTS> = {}) {
   const tracks = { left: mk(), right: mk() };
   let unclearFrames = 0;
   let frames = 0;
+  let total = 0; // per-side rules: reps after merging simultaneous two-arm completions
+  let lastArm: { side: "l" | "r"; t: number } | null = null;
 
   function stepTrack(tr: Track, f: Features, s: Side): boolean {
     if (!(rule.vis(s) >= o.minVis) || (rule.gate && !rule.gate(f, s))) return false;
@@ -152,9 +154,19 @@ export function createCounter(kind: Kind, opts: Partial<typeof DEFAULTS> = {}) {
       let clear = false;
       if (f) {
         if (rule.perSide) {
+          const before = { l: tracks.left.reps, r: tracks.right.reps };
           const a = stepTrack(tracks.left, f, f.left);
           const b = stepTrack(tracks.right, f, f.right);
           clear = a || b;
+          // both arms finishing within mergeSec = ONE two-arm rep; alternating arms = one rep each
+          for (const s of ["l", "r"] as const) {
+            if ((s === "l" ? tracks.left : tracks.right).reps === before[s]) continue;
+            if (lastArm && lastArm.side !== s && f.t - lastArm.t <= o.mergeSec) lastArm = null; // paired with the other arm
+            else {
+              total++;
+              lastArm = { side: s, t: f.t };
+            }
+          }
         } else {
           // use the better-seen side (side views hide one half of the body)
           const s = rule.vis(f.left) >= rule.vis(f.right) ? f.left : f.right;
@@ -162,7 +174,7 @@ export function createCounter(kind: Kind, opts: Partial<typeof DEFAULTS> = {}) {
         }
       }
       if (!clear) unclearFrames++;
-      const reps = rule.perSide ? tracks.left.reps + tracks.right.reps : tracks.left.reps;
+      const reps = rule.perSide ? total : tracks.left.reps;
       return { reps, unclear: !clear, phase: tracks.left.phase, perSide: { left: tracks.left.reps, right: tracks.right.reps } };
     },
     stats: () => ({ frames, unclearFrames }),

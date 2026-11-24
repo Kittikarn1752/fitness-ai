@@ -6,7 +6,7 @@
 
 ## R-01 · Exercise-detection models for camera tracking (FINAL PHASE — started 2026-11-24)
 
-**Status:** owner approved the camera phase on 2026-11-24 ("Start camera phase"). Desk research below dates from 2026-11-22; re-verification from 2026-11-24 is in the next section. **No model has been tested yet.** The bench run (stage A) is waiting for owner approval of the plan.
+**Status:** owner approved the camera phase on 2026-11-24 and stage A (bench) on 2026-11-24. **Stage A done — results in “Bench results (stage A)” below.** Stage B (app integration) needs separate approval.
 
 ### Task definition (owner's requirements)
 1. Find **more than 3** relevant GitHub repositories.
@@ -49,6 +49,32 @@
 - Browser/device support: **not stated** in the docs (no Safari/iOS statement) → must be measured on real devices.
 - Local: lite 5.8 MB, full 9.4 MB, heavy 30.7 MB `.task` files in `research/pose-bench/models/mediapipe/` (git-ignored).
 - Test-clip metadata (Wikimedia Commons API, 2026-11-24, not downloaded): Interval Push-ups 7.5 MB/51 s CC BY-SA 4.0; Eight Count T Push-Up 7.2 MB/73 s PD; Kettlebell Goblet Squat 3.2 MB/23 s CC BY-SA 4.0; Half squat 6.4 MB/79 s PD (CDC); Bicep Curls 5.4 MB/65 s PD (CDC); Navy plank challenge 21 MB/43 s PD but a **group** clip (unsuitable: single-person model).
+
+### Bench results (stage A, run 2026-11-24)
+**Setup (facts):** `research/pose-bench/web` (localhost) · `@mediapipe/tasks-vision` 1.2.3 self-hosted · `pose_landmarker_lite/full.task` · VIDEO mode, `numPoses: 1`, a fresh landmarker per run · frames sampled at 15 fps by seeking · rules = `web/src/lib/pose/rep-rules.ts` (world-landmark joint angles, visibility ≥ 0.5, posture gates, hysteresis, 2-frame confirm, ≥ 0.4 s per rep, start only after a “ready/extended” position, > 600°/s jumps = unclear and drop the half rep, two-arm curls merged within 0.6 s). Clips streamed from Wikimedia Commons in the browser (Wikimedia returned HTTP 429 to scripted downloads), nothing saved. Machine: owner's Windows desktop, Claude desktop-app browser pane (Chromium). **Mobile, Safari and real webcams not tested.**
+
+**Ground truth (hand-counted by me from 0.5 s / 0.25 s contact sheets of cropped frames):** goblet squat (CC BY-SA 4.0, Taco Fleur) 0–23.1 s = 2 · CDC half squat (PD) 17–36 s = 2 (a 3rd rep is cut off; my first eye-count of 3 was corrected by the joint data), 42–49 s = 0 (descends, scene cuts before rising), 70–78.6 s = 1 · Interval push-ups (CC BY-SA 4.0, Taco Fleur; backlit silhouette, side view) 1.5–50 s = 6. **Excluded:** Army eight-count T push-up (compound drill, slow-motion + angle changes, ambiguous count); CDC curls (two people in frame; I could not hand-count reliably → observation only); plank (no single-person clip).
+
+**Calibration history (honest):** thresholds were adjusted on these same clips after the first run, so the numbers below are optimistic and must be re-checked on new clips. (1) Squat “up” 160° → 145° (standing knees read only 149–163° in world coordinates; 160° missed whole reps). (2) Added ready-first + 600°/s glitch rule. (3) Two-arm curl merge (per-arm rule had double-counted 4 instead of 2). Rules were frozen before the 20-run matrix.
+
+| Clip / window | Truth | lite·GPU | full·GPU | lite·CPU | full·CPU |
+|---|---|---|---|---|---|
+| Goblet squat 0–23.1 s | 2 | 2 | 2 | 2 | 2 |
+| Half squat 17–36 s | 2 | 2 | 2 | 2 | 2 |
+| Half squat 42–49 s | 0 | **1 (false, at the 49 s cross-fade)** | 1 | 1 | 1 |
+| Half squat 70–78.6 s (front view) | 1 | 1 | 1 | 1 | 1 |
+| Push-ups 1.5–50 s (silhouette) | 6 | 6 | 6 | 6 | 6 |
+| **Total** | **11** | **12 (11 correct, 1 false)** | 12 | 12 | 12 |
+| Person detected | — | 97.7–100 % | 97.7–100 % | 97.7–100 % | 97.7–100 % |
+| ms/frame p50 (p95) | — | 10.4–11.1 (≤ 15.6) | 11.3–13.3 (≤ 20.4) | 18.9–20.5 (≤ 26.9) | 25.9–27.4 (≤ 33.6) |
+
+Observation (no truth): CDC curls 47–64.7 s, lite·GPU, after the merge fix → 2 reps; the elbow trace shows 2 complete two-arm curls + 1 unfinished at the end (consistent). Detected 98.5 %, unclear 1.5 %, 9.1 ms/frame. With two people in frame, `numPoses: 1` follows one of them — the app must ask for one person in view.
+
+**Findings:** (1) lite and full counted identically; full was ~10–25 % slower and marked more push-up frames unclear (4.1 % vs 0.5 %). (2) GPU ≈ 2× faster than CPU here; even CPU (~20–27 ms) fits a 15 fps budget (66 ms) on this desktop. (3) The only error came from a video scene cross-fade — not something a live camera produces, but person-leaving-frame/occlusion needs real-camera testing. (4) Squat thresholds must allow imperfect “standing” readings.
+
+**Selection (recommendation, pending stage B validation):** MediaPipe Pose Landmarker **lite**, GPU delegate with CPU fallback, + our rule layer. Reasons: only web-ready option with a permissive licence; identical counts to full on this bench at lower cost; 5.8 MB model. Re-test on phones and Safari before relying on it.
+
+**Not tested yet:** phones (Android/iOS), Safari, live webcam latency, lighting/occlusion/angles beyond these clips, plank hold on real video, people of different body types, the full/heavy model licences (only the Lite card checked).
 
 ### Assumptions (unverified)
 - No ready-made model was found that is both **trained for exercise recognition** and **permissively licensed + web-ready**. The likely route is MediaPipe landmarks plus our own exercise layer (angle state machines, optionally a small classifier trained on licensed or consented data).
