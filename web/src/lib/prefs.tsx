@@ -189,9 +189,17 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       });
       setSynced(true);
     };
-    sb.auth.getSession().then(({ data }) => pull(!!data.session));
+    // Supabase re-emits SIGNED_IN when the tab regains focus — reload only when the user actually changes.
+    let lastUser: string | null | undefined;
+    const sync = (session: { user: { id: string } } | null) => {
+      const uid = session?.user.id ?? null;
+      if (uid === lastUser) return;
+      lastUser = uid;
+      void pull(!!uid);
+    };
+    sb.auth.getSession().then(({ data }) => sync(data.session));
     const { data } = sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT") pull(!!session);
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") sync(session);
     });
     return () => data.subscription.unsubscribe();
   }, [real]);

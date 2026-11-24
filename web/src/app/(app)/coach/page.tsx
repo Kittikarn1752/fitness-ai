@@ -82,6 +82,7 @@ export default function CoachPage() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [restored, setRestored] = useState(!real); // don't persist before the saved history is read back
   const [share, setShare] = useState({ plan: true, equipment: true, goal: true });
   const end = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -98,16 +99,17 @@ export default function CoachPage() {
     } catch {
       /* storage unavailable — history stays in memory */
     }
+    setRestored(true);
     return () => abort.current?.abort();
   }, [real]);
   useEffect(() => {
-    if (!real || busy) return;
+    if (!real || busy || !restored) return;
     try {
       window.sessionStorage.setItem(HISTORY_KEY, JSON.stringify(msgs.filter((m) => !m.error).slice(-20)));
     } catch {
       /* storage unavailable */
     }
-  }, [msgs, real, busy]);
+  }, [msgs, real, busy, restored]);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs]);
