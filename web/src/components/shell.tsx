@@ -59,8 +59,8 @@ export function StreakChip({ compact = false }: { compact?: boolean }) {
       className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface-1 px-3 text-sm font-medium hover:bg-surface-2"
       aria-label={t(`สตรีค ${days} วัน`, `${days}-day streak`)}
     >
-      <Flame state={state} size={20} />
-      <span className="tabular font-display text-base text-fg">{days}</span>
+      <Flame state={quest.loading ? "ember" : state} size={20} animate={!quest.loading} />
+      <span className="tabular font-display text-base text-fg">{quest.loading ? "–" : days}</span>
       {!compact && <span className="hidden text-fg-2 lg:inline">{t("วันติดต่อกัน", "day streak")}</span>}
     </Link>
   );

@@ -26,6 +26,8 @@ type QuestCtx = {
   month: Record<number, Flame>;
   todayDom: number;
   real: boolean;
+  /** real mode: the server state has not arrived yet (don't show it as "flame out") */
+  loading: boolean;
   refresh: () => void;
 };
 
@@ -77,6 +79,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
         month: MONTH_HISTORY,
         todayDom: TODAY,
         real: false,
+        loading: false,
         refresh,
       };
     }
@@ -94,6 +97,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
       month,
       todayDom: state ? Number(state.today.slice(8, 10)) : 1,
       real: true,
+      loading: !state,
       refresh,
     };
   }, [useServer, prefs.questDone, set, state, toggleReal, refresh]);

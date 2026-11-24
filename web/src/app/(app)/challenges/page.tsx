@@ -31,7 +31,8 @@ export default function QuestsPage() {
   const quest = useQuest();
   const live = quest.flame;
   const [preview, setPreview] = useState<"live" | FlameState>("live");
-  const state: FlameState = preview === "live" ? live : preview;
+  const loading = preview === "live" && quest.loading;
+  const state: FlameState = preview === "live" ? (loading ? "ember" : live) : preview;
   const done = QUEST_TASKS.filter((q) => quest.done.includes(q.id)).length;
   const streak = preview === "live" ? quest.streak : state === "out" ? 0 : state === "lit" ? quest.streak + (live === "lit" ? 0 : 1) : quest.streak;
   const clock = useCountdown(quest.secondsLeft);
@@ -52,16 +53,16 @@ export default function QuestsPage() {
         <section className="card grain relative isolate overflow-hidden rounded-[var(--radius-hero)] p-6 text-center lg:col-span-1" aria-labelledby="flame-h">
           <div aria-hidden className={cx("absolute inset-0 -z-10", state !== "out" && "spotlight")} />
           <Flame state={state} size={120} className="mx-auto mt-2" title={t.l({ th: headline[state][0], en: headline[state][1] })} />
-          <p className="tabular font-display mt-4 text-7xl font-semibold leading-none">{streak}</p>
+          <p className="tabular font-display mt-4 text-7xl font-semibold leading-none">{loading ? "–" : streak}</p>
           <p className="text-fg-2">{t("วันติดต่อกัน", "day streak")}</p>
-          <h2 id="flame-h" className="font-display mt-5 text-xl font-semibold">{t(...headline[state])}</h2>
-          {state !== "lit" && (
+          <h2 id="flame-h" className="font-display mt-5 text-xl font-semibold" aria-live="polite">{loading ? t("กำลังโหลดสถานะไฟ…", "Loading your flame…") : t(...headline[state])}</h2>
+          {state !== "lit" && !loading && (
             <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-fg-2">
               <Clock className="size-4" aria-hidden />
               <span className="tabular">{clock}</span> {t("ก่อนเที่ยงคืน", "until midnight")}
             </p>
           )}
-          <p className="mt-4 text-sm text-fg-3">{t(`สถิติสูงสุด ${quest.best} วัน`, `Best: ${quest.best} days`)}</p>
+          {!loading && <p className="mt-4 text-sm text-fg-3">{t(`สถิติสูงสุด ${quest.best} วัน`, `Best: ${quest.best} days`)}</p>}
         </section>
 
         {/* Today's quest */}
