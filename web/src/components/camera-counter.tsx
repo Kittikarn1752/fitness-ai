@@ -1,0 +1,213 @@
+"use client";
+
+/**
+ * Camera rep counting (R-01 stage B). Everything runs in the browser: MediaPipe Pose Landmarker (lite,
+ * self-hosted in /mediapipe) + our rules in lib/pose/rep-rules.ts. No frame is uploaded or stored.
+ * The camera starts only after an explicit tap, and tap-counting always remains available.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, CameraOff, EyeOff, ShieldCheck } from "lucide-react";
+import { cx } from "./ui";
+import { useT } from "@/lib/i18n";
+import { createCounter, features, type Kind, type Lm } from "@/lib/pose/rep-rules";
+
+export type CamStatus = "idle" | "loading" | "ready" | "denied" | "nocamera" | "error";
+
+type Landmarker = {
+  detectForVideo: (v: HTMLVideoElement, ts: number) => { landmarks: Lm[][]; worldLandmarks: Lm[][] };
+  close: () => void;
+};
+
+const FRAME_MS = 66; // ~15 fps is enough (R-01 bench) and keeps phones cool
+const UNCLEAR_AFTER = 8; // consecutive unclear frames before we tell the user
+
+/** Camera + pose model + counting loop. `counting` switches rep counting on (fresh counter each time). */
+export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (n: number) => void) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [status, setStatus] = useState<CamStatus>("idle");
+  const [unclear, setUnclear] = useState(false);
+  const stream = useRef<MediaStream | null>(null);
+  const model = useRef<Landmarker | null>(null);
+  const raf = useRef(0);
+  const counter = useRef<ReturnType<typeof createCounter> | null>(null);
+  const onRepsRef = useRef(onReps);
+  useEffect(() => {
+    onRepsRef.current = onReps;
+  }, [onReps]);
+
+  const stop = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    model.current?.close();
+    model.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setStatus("idle");
+    setUnclear(false);
+  }, []);
+
+  // fresh counter whenever counting starts; none while not counting
+  useEffect(() => {
+    counter.current = counting && kind ? createCounter(kind) : null;
+  }, [counting, kind]);
+
+  useEffect(() => stop, [stop]); // release the camera when leaving the page
+
+  const start = useCallback(async () => {
+    if (!kind) return;
+    if (!navigator.mediaDevices?.getUserMedia) return setStatus("nocamera");
+    setStatus("loading");
+    try {
+      stream.current = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
+    } catch (e) {
+      const name = (e as DOMException)?.name;
+      return setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" || name === "OverconstrainedError" ? "nocamera" : "error");
+    }
+    try {
+      const { FilesetResolver, PoseLandmarker } = await import("@mediapipe/tasks-vision");
+      const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+      const make = (delegate: "GPU" | "CPU") =>
+        PoseLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: "/mediapipe/pose_landmarker_lite.task", delegate },
+          runningMode: "VIDEO",
+          numPoses: 1,
+        });
+      model.current = (await make("GPU").catch(() => make("CPU"))) as unknown as Landmarker;
+    } catch {
+      stop();
+      return setStatus("error");
+    }
+    const v = videoRef.current;
+    if (!v || !stream.current) return stop();
+    v.srcObject = stream.current;
+    await v.play().catch(() => undefined);
+    setStatus("ready");
+
+    let last = 0;
+    let unclearRun = 0;
+    let shown = 0;
+    const loop = (now: number) => {
+      raf.current = requestAnimationFrame(loop);
+      if (now - last < FRAME_MS || !model.current || v.readyState < 2) return;
+      last = now;
+      let r: ReturnType<Landmarker["detectForVideo"]>;
+      try {
+        r = model.current.detectForVideo(v, now);
+      } catch {
+        return;
+      }
+      const img = r.landmarks?.[0];
+      const world = r.worldLandmarks?.[0];
+      const f = img && world ? features(now / 1000, world, img, v.videoWidth / v.videoHeight) : null;
+      draw(canvasRef.current, v, img);
+      const c = counter.current;
+      const st = c ? c.step(f) : null;
+      const clearNow = st ? !st.unclear : !!f; // before counting: "clear" = a person is detected
+      unclearRun = clearNow ? 0 : unclearRun + 1;
+      setUnclear(unclearRun >= UNCLEAR_AFTER);
+      if (!c) shown = 0;
+      else if (st && st.reps !== shown) {
+        shown = st.reps;
+        onRepsRef.current(shown);
+      }
+    };
+    raf.current = requestAnimationFrame(loop);
+  }, [kind, stop]);
+
+  return { videoRef, canvasRef, status, unclear, start, stop };
+}
+
+/** Mirrored key-joint overlay so people can see what the camera sees. */
+function draw(c: HTMLCanvasElement | null, v: HTMLVideoElement, lm?: Lm[]) {
+  if (!c) return;
+  const w = (c.width = v.videoWidth || 640);
+  const h = (c.height = v.videoHeight || 480);
+  const g = c.getContext("2d");
+  if (!g) return;
+  g.clearRect(0, 0, w, h);
+  if (!lm) return;
+  const P = (i: number) => [lm[i].x * w, lm[i].y * h] as const;
+  const bones = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+  g.lineWidth = 4;
+  g.lineCap = "round";
+  for (const [a, b] of bones) {
+    const ok = (lm[a].visibility ?? 0) > 0.5 && (lm[b].visibility ?? 0) > 0.5;
+    g.strokeStyle = ok ? "rgba(255,138,61,0.9)" : "rgba(255,255,255,0.25)";
+    g.beginPath();
+    g.moveTo(...P(a));
+    g.lineTo(...P(b));
+    g.stroke();
+  }
+}
+
+const TIPS: Record<Kind, [string, string]> = {
+  squat: ["วางกล้องสูงระดับเอว ห่าง 2–3 เมตร ให้เห็นตั้งแต่หัวถึงเท้า (ด้านข้างหรือด้านหน้า)", "Camera at waist height, 2–3 m away, head to feet in view (side or front)."],
+  pushup: ["วางกล้องที่พื้นด้านข้างลำตัว ห่างราว 2 เมตร ให้เห็นทั้งตัวจากด้านข้าง", "Camera on the floor beside you, about 2 m away, whole body in side view."],
+  curl: ["วางกล้องระดับอก หันหน้าเข้ากล้อง ให้เห็นแขนทั้งสองข้างและสะโพก", "Camera at chest height, facing you, both arms and hips in view."],
+};
+
+/** Privacy note + explicit "turn on camera" + live preview with status. */
+type PanelProps = {
+  kind: Kind;
+  status: CamStatus;
+  unclear: boolean;
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  onStart: () => void;
+  onStop: () => void;
+};
+
+export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStart, onStop }: PanelProps) {
+  const t = useT();
+  const on = status === "ready" || status === "loading";
+  return (
+    <div className="space-y-3">
+      {!on && (
+        <div className="rounded-[var(--radius-card)] border border-line bg-surface-2 p-4 text-sm">
+          <p className="flex items-center gap-2 font-medium">
+            <ShieldCheck className="size-4 text-success" aria-hidden /> {t("ประมวลผลในเครื่องของคุณเท่านั้น", "Processed on your device only")}
+          </p>
+          <p className="mt-1 text-fg-2">
+            {t(
+              "ภาพจากกล้องไม่ถูกส่งออกไปไหนและไม่ถูกบันทึก แอปเก็บแค่จำนวนครั้ง ต้องมีคนเดียวในภาพ (เวอร์ชันทดลอง อาจนับพลาดได้)",
+              "Camera images never leave your device and are never saved — only the rep count is kept. One person in view. (Beta: it can miscount.)",
+            )}
+          </p>
+          <p className="mt-2 text-fg-2">{t(...TIPS[kind])}</p>
+        </div>
+      )}
+      {status === "denied" && <Note text={t("ไม่ได้รับอนุญาตให้ใช้กล้อง — เปิดสิทธิ์กล้องในเบราว์เซอร์ หรือแตะนับเองแทน", "Camera permission was blocked — allow it in your browser settings, or tap to count instead.")} />}
+      {status === "nocamera" && <Note text={t("ไม่พบกล้องบนอุปกรณ์นี้ ใช้การแตะนับแทนได้", "No camera found on this device — tap to count instead.")} />}
+      {status === "error" && <Note text={t("เปิดกล้องหรือโหลดตัวจับท่าไม่สำเร็จ ลองใหม่ หรือแตะนับเองแทน", "Couldn't start the camera or pose model. Try again, or tap to count.")} />}
+
+      <div className={cx("relative overflow-hidden rounded-[var(--radius-card)] bg-black", !on && "hidden")}>
+        <video ref={videoRef} playsInline muted className="block aspect-[4/3] w-full -scale-x-100 object-cover" aria-label={t("ภาพจากกล้อง", "Camera preview")} />
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100" aria-hidden />
+        {status === "loading" && <p className="absolute inset-0 grid place-items-center text-sm text-white">{t("กำลังเปิดกล้อง…", "Starting camera…")}</p>}
+        {status === "ready" && unclear && (
+          <p role="status" className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-sm text-white">
+            <EyeOff className="size-4" aria-hidden /> {t("มองไม่ชัด — ถอยให้เห็นทั้งตัว", "View unclear — step back so your whole body is in view")}
+          </p>
+        )}
+      </div>
+
+      {on ? (
+        <button type="button" onClick={onStop} className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg">
+          <CameraOff className="size-4" aria-hidden /> {t("ปิดกล้อง", "Turn camera off")}
+        </button>
+      ) : (
+        <button type="button" onClick={onStart} className="btn-primary inline-flex h-11 items-center gap-2 rounded-full px-5 font-semibold">
+          <Camera className="size-5" aria-hidden /> {t("เปิดกล้อง", "Turn on camera")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Note({ text }: { text: string }) {
+  return <p role="alert" className="rounded-[var(--radius-card)] border border-line px-4 py-3 text-sm text-fg-2">{text}</p>;
+}

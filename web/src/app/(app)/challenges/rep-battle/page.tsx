@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Grid3x3, Hourglass, RotateCcw } from "lucide-react";
+import { Camera, Grid3x3, Hand, Hourglass, RotateCcw } from "lucide-react";
+import { CameraPanel, useCameraCounter } from "@/components/camera-counter";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
 import { Badge, Button, ButtonLink, Chip, cx, ProtoNote } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
 import { BATTLE_DURATIONS, BATTLE_MOVES, boardKey, maxReps, type BattleDuration, type BattleMove } from "@/lib/battle";
 import { useT, type L } from "@/lib/i18n";
+import type { Kind } from "@/lib/pose/rep-rules";
 import { usePrefs } from "@/lib/prefs";
 import { byId } from "@/mock/exercises";
 import { getMyBattleBests, saveBattle } from "@/server/battle";
@@ -16,6 +18,10 @@ import { getMyBattleBests, saveBattle } from "@/server/battle";
 const DEMO_BEST: Record<string, number> = { "goblet-squat": 31, "push-up": 14, "biceps-curl": 26, "glute-bridge": 28 };
 
 type Phase = "setup" | "countdown" | "live" | "result";
+type Mode = "tap" | "camera";
+
+/** Moves the camera can count (rules in lib/pose/rep-rules.ts, R-01). Glute bridge: tap only for now. */
+const CAMERA_KIND: Partial<Record<BattleMove, Kind>> = { "goblet-squat": "squat", "push-up": "pushup", "biceps-curl": "curl" };
 type Save = { state: "idle" | "saving" | "saved" | "error" | "too_soon" | "zero"; previousBest?: number };
 
 const SAVE_MSG: Partial<Record<Save["state"], L>> = {
@@ -36,9 +42,22 @@ export default function RepBattlePage() {
   const [reps, setReps] = useState(0);
   const [bests, setBests] = useState<Record<string, number>>({});
   const [save, setSave] = useState<Save>({ state: "idle" });
+  const [mode, setMode] = useState<Mode>("tap");
+  const [countedBy, setCountedBy] = useState<Mode>("tap");
   const savedRound = useRef(0);
   const round = useRef(0);
   const e = byId(move)!;
+  const kind = CAMERA_KIND[move] ?? null;
+  const camOn = mode === "camera" && !!kind;
+  const { videoRef, canvasRef, status: camStatus, unclear, start: camStart, stop: camStop } = useCameraCounter(
+    camOn ? kind : null,
+    camOn && phase === "live",
+    (n) => setReps(Math.min(n, maxReps(secs))),
+  );
+  const chooseMode = (m: Mode) => {
+    if (m === "tap") camStop();
+    setMode(m);
+  };
 
   // real mode: personal bests come from the server
   useEffect(() => {
@@ -82,6 +101,7 @@ export default function RepBattlePage() {
 
   const start = () => {
     round.current += 1;
+    setCountedBy(camOn ? "camera" : "tap");
     setSave({ state: "idle" });
     setReps(0);
     setCount(3);
@@ -100,6 +120,15 @@ export default function RepBattlePage() {
             <h2 id="rb-h" className="font-display text-2xl font-semibold">Rep Battle</h2>
             <Badge tone="accent">{t("อนุมัติแล้ว", "Approved")}</Badge>
           </div>
+
+          {camOn && kind && (
+            <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
+              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} />
+              {phase === "setup" && camStatus === "ready" && (
+                <p className="mt-2 text-sm text-fg-2">{t("เริ่มจากท่ายืดสุด (ยืนตรง / แขนตรง) กล้องจะเริ่มนับเมื่อเห็นท่าเตรียม", "Start in the extended position (standing tall / arms straight) — counting starts once the camera sees it.")}</p>
+              )}
+            </div>
+          )}
 
           {phase === "setup" && (
             <div className="mt-6 space-y-6">
@@ -125,13 +154,23 @@ export default function RepBattlePage() {
                   ))}
                 </div>
               </div>
+              <div>
+                <p className="mb-3 font-medium">{t("วิธีนับ", "How to count")}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Chip selected={mode === "tap"} onClick={() => chooseMode("tap")} icon={<Hand className="size-4" aria-hidden />}>{t("แตะนับเอง", "Tap to count")}</Chip>
+                  <Chip selected={mode === "camera"} onClick={() => chooseMode("camera")} icon={<Camera className="size-4" aria-hidden />}>{t("นับด้วยกล้อง (ทดลอง)", "Camera count (beta)")}</Chip>
+                </div>
+                {mode === "camera" && !kind && (
+                  <p className="mt-3 text-sm text-fg-2">{t("ท่านี้ยังนับด้วยกล้องไม่ได้ — ใช้การแตะนับ หรือเลือกสควอท วิดพื้น หรือม้วนแขน", "The camera can't count this move yet — tap to count, or pick squat, push-up or curl.")}</p>
+                )}
+              </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-fg-2">
                   {best > 0
                     ? t(`สถิติของคุณ (${secs} วิ): ${best} ครั้ง`, `Your best (${secs}s): ${best} reps`)
                     : t("ยังไม่มีสถิติสำหรับท่านี้ — รอบแรกคือสถิติแรก!", "No record yet for this one — your first round sets it!")}
                 </p>
-                <Button size="xl" onClick={start}>{t("เริ่มแข่ง", "Start battle")}</Button>
+                <Button size="xl" onClick={start} disabled={camOn && camStatus !== "ready"}>{t("เริ่มแข่ง", "Start battle")}</Button>
               </div>
             </div>
           )}
@@ -150,19 +189,27 @@ export default function RepBattlePage() {
               <div className="text-center">
                 <p className="tabular font-display text-[120px] font-semibold leading-none" aria-live="polite">{reps}</p>
                 <p className="text-fg-2">{t("ครั้ง", "reps")} · {t.l(e.name).replace(/\s*\(.*\)/, "")}</p>
-                <button
-                  onClick={() => setReps((r) => Math.min(r + 1, maxReps(secs)))}
-                  className="live-glow mt-6 grid size-36 place-items-center justify-self-center rounded-full bg-hot font-display text-lg font-semibold text-on-accent transition-transform active:scale-95 mx-auto"
-                >
-                  {t("แตะทุกครั้ง", "Tap each rep")}
-                </button>
+                {camOn ? (
+                  <button type="button" onClick={() => chooseMode("tap")} className="mt-4 text-sm text-fg-2 underline underline-offset-4 hover:text-fg">
+                    {t("กล้องนับไม่ได้? สลับไปแตะนับเอง", "Camera not counting? Switch to tapping")}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setReps((r) => Math.min(r + 1, maxReps(secs)))}
+                    className="live-glow mt-6 grid size-36 place-items-center justify-self-center rounded-full bg-hot font-display text-lg font-semibold text-on-accent transition-transform active:scale-95 mx-auto"
+                  >
+                    {t("แตะทุกครั้ง", "Tap each rep")}
+                  </button>
+                )}
               </div>
             </div>
           )}
 
           {phase === "result" && (
             <div className="mt-8 text-center">
-              <p className="text-fg-2">{t.l(e.name)} · {secs} {t("วินาที", "sec")}</p>
+              <p className="text-fg-2">
+                {t.l(e.name)} · {secs} {t("วินาที", "sec")} · {countedBy === "camera" ? t("นับด้วยกล้อง", "camera-counted") : t("แตะนับเอง", "tap-counted")}
+              </p>
               <p className="tabular font-display mt-2 text-[110px] font-semibold leading-none">{reps}</p>
               {(!real || save.state === "saved") && reps > 0 && (
                 <p className="mt-2 text-lg">
@@ -183,7 +230,7 @@ export default function RepBattlePage() {
             </div>
           )}
           <ProtoNote className="mt-8">
-            {t("ตอนนี้นับด้วยการแตะเอง คะแนนจึงติดป้าย “รายงานเอง” การนับด้วยกล้องจะมาในเฟสสุดท้าย", "Reps are counted by tapping for now, so scores are labelled “self-reported”. Camera counting comes in the final phase.")}
+            {t("นับด้วยการแตะ หรือกล้อง (ทดลอง ประมวลผลในเครื่อง ไม่บันทึกภาพ) คะแนนยังติดป้าย “รายงานเอง” เพราะเซิร์ฟเวอร์ตรวจสอบภาพไม่ได้", "Count by tapping or with the camera (beta, on-device, no images saved). Scores stay “self-reported” because the server can't verify them.")}
           </ProtoNote>
         </section>
 
