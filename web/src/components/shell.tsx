@@ -8,7 +8,7 @@ import { Flame, Wordmark } from "./art";
 import { cx, Segmented } from "./ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs, type Locale } from "@/lib/prefs";
-import { flameState, STREAK_DAYS } from "@/mock/quests";
+import { useQuest } from "@/lib/quest-store";
 
 export const NAV = [
   { href: "/home", icon: House, th: "หน้าหลัก", en: "Home" },
@@ -50,9 +50,9 @@ export function Avatar({ size = 40 }: { size?: number }) {
 
 export function StreakChip({ compact = false }: { compact?: boolean }) {
   const t = useT();
-  const { prefs } = usePrefs();
-  const state = flameState(prefs.questDone);
-  const days = state === "lit" ? STREAK_DAYS + 1 : STREAK_DAYS;
+  const quest = useQuest();
+  const state = quest.flame;
+  const days = quest.streak;
   return (
     <Link
       href="/challenges"

@@ -11,6 +11,7 @@ import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { useCatalog } from "@/lib/catalog";
 import { usePlanStore } from "@/lib/plan-store";
+import { useQuest } from "@/lib/quest-store";
 import { usePrefs } from "@/lib/prefs";
 import { confirmSet, finishSession, startSession } from "@/server/session";
 import { byId, repsLabel, type Exercise } from "@/mock/exercises";
@@ -44,6 +45,7 @@ function SessionInner() {
   const { prefs, ready, set: setPrefs, real } = usePrefs();
   const plan = usePlan();
   const planStore = usePlanStore();
+  const quest = useQuest();
   const catalog = useCatalog();
   const useServer = real && prefs.signedIn;
   const [serverId, setServerId] = useState<string | null>(null);
@@ -181,6 +183,7 @@ function SessionInner() {
         finishSession({ sessionId: serverId, elapsedS: Math.min(86400, s.elapsed) }).then((r) => {
           if (!r.ok) setSyncError(true);
           planStore.refresh();
+          quest.refresh();
         });
       }
       setPrefs({
@@ -222,8 +225,10 @@ function SessionInner() {
   /* ------------------------------ SUMMARY ------------------------------ */
   if (s.phase === "done") {
     const complete = s.setsDone >= totalSets;
-    const lit = flameState(prefs.questDone) === "lit";
-    const questLeft = QUEST_TASKS.filter((q) => !prefs.questDone.includes(q.id)).length;
+    const doneIds = quest.real ? Array.from(new Set([...quest.done, "workout"])) : prefs.questDone;
+    const lit = quest.real ? quest.flame === "lit" || QUEST_TASKS.every((q) => doneIds.includes(q.id)) : flameState(prefs.questDone) === "lit";
+    const questLeft = QUEST_TASKS.filter((q) => !doneIds.includes(q.id)).length;
+    const streakShown = quest.real ? Math.max(quest.streak, lit ? 1 : 0) : STREAK_DAYS + 1;
     const moves = Math.max(0, Math.min(s.ex + 1, list.length) - s.skipped.length);
     return (
       <main id="main" className="grain relative isolate grid min-h-dvh place-items-center px-4 py-10">
@@ -235,7 +240,7 @@ function SessionInner() {
           </h1>
           <p className="mt-3 text-fg-2">
             {lit
-              ? t(`ไฟของวันนี้ลุกแล้ว · สตรีค ${STREAK_DAYS + 1} วัน`, `Today's flame is lit · ${STREAK_DAYS + 1}-day streak`)
+              ? t(`ไฟของวันนี้ลุกแล้ว · สตรีค ${streakShown} วัน`, `Today's flame is lit · ${streakShown}-day streak`)
               : t(`เควสออกกำลังกายเสร็จแล้ว · เหลืออีก ${questLeft} ข้อเพื่อจุดไฟวันนี้`, `Workout quest done · ${questLeft} more to light today's flame`)}
           </p>
           <dl className="mt-8 grid grid-cols-3 gap-3">

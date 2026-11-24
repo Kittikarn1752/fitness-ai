@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Thai, Kanit } from "next/font/google";
 import { CatalogProvider } from "@/lib/catalog";
 import { PlanProvider } from "@/lib/plan-store";
+import { QuestProvider } from "@/lib/quest-store";
 import { PREPAINT_SCRIPT, PrefsProvider } from "@/lib/prefs";
 import "./globals.css";
 
@@ -57,7 +58,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <PrefsProvider>
           <CatalogProvider>
-            <PlanProvider>{children}</PlanProvider>
+            <PlanProvider>
+              <QuestProvider>{children}</QuestProvider>
+            </PlanProvider>
           </CatalogProvider>
         </PrefsProvider>
       </body>

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
 import { cx, Tally } from "./ui";
 import { useT } from "@/lib/i18n";
-import { usePrefs } from "@/lib/prefs";
 import { usePlanStore } from "@/lib/plan-store";
-import { QUEST_TASKS, TIME_LEFT } from "@/mock/quests";
+import { useQuest } from "@/lib/quest-store";
+import { QUEST_TASKS } from "@/mock/quests";
 
 /** This week's days (server plan in real mode, demo week otherwise). */
 export function usePlan() {
@@ -15,21 +15,22 @@ export function usePlan() {
 
 export function QuestList({ compact = false }: { compact?: boolean }) {
   const t = useT();
-  const { prefs, set } = usePrefs();
-  const toggle = (id: string) =>
-    set({ questDone: prefs.questDone.includes(id) ? prefs.questDone.filter((x) => x !== id) : [...prefs.questDone, id] });
+  const quest = useQuest();
 
   return (
     <ul className="space-y-1">
       {QUEST_TASKS.map((q) => {
-        const done = prefs.questDone.includes(q.id);
+        const done = quest.done.includes(q.id);
+        const manual = quest.canToggle(q.id);
         return (
           <li key={q.id} className="flex items-center gap-3 rounded-[var(--radius-btn)] py-1.5">
             <button
               type="button"
               role="checkbox"
               aria-checked={done}
-              onClick={() => toggle(q.id)}
+              onClick={() => manual && quest.toggle(q.id)}
+              aria-disabled={!manual || undefined}
+              title={!manual ? t("ติ๊กเองอัตโนมัติเมื่อจบการออกกำลังกาย", "Ticks itself when you finish a workout") : undefined}
               className={cx(
                 "grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors",
                 done ? "border-success bg-success text-bg" : "border-line hover:border-fg-3",
@@ -56,8 +57,10 @@ export function QuestList({ compact = false }: { compact?: boolean }) {
 
 export function QuestCard({ className }: { className?: string }) {
   const t = useT();
-  const { prefs } = usePrefs();
-  const done = QUEST_TASKS.filter((q) => prefs.questDone.includes(q.id)).length;
+  const quest = useQuest();
+  const done = QUEST_TASKS.filter((q) => quest.done.includes(q.id)).length;
+  const h = Math.floor(quest.secondsLeft / 3600);
+  const m = Math.floor((quest.secondsLeft % 3600) / 60);
   return (
     <section className={cx("card p-5", className)} aria-labelledby="quest-h">
       <div className="mb-3 flex items-center justify-between">
@@ -74,7 +77,7 @@ export function QuestCard({ className }: { className?: string }) {
         <span className="tabular">
           {done === QUEST_TASKS.length
             ? t("ครบแล้ว! ไฟของวันนี้ลุกแล้ว", "All done! Today's flame is lit")
-            : t(`รีเซ็ตเที่ยงคืน · เหลือ ${TIME_LEFT.h} ชม. ${TIME_LEFT.m} นาที`, `Resets at midnight · ${TIME_LEFT.h}h ${TIME_LEFT.m}m left`)}
+            : t(`รีเซ็ตเที่ยงคืน · เหลือ ${h} ชม. ${m} นาที`, `Resets at midnight · ${h}h ${m}m left`)}
         </span>
         <ChevronRight className="size-4" aria-hidden />
       </Link>

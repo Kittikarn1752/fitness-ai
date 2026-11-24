@@ -7,11 +7,15 @@ import { Flame, type FlameState } from "@/components/art";
 import { QuestList } from "@/components/quest";
 import { cx, ProtoNote, Segmented, Tally } from "@/components/ui";
 import { useT } from "@/lib/i18n";
-import { usePrefs } from "@/lib/prefs";
-import { BEST_STREAK, flameState, MONTH_HISTORY, QUEST_TASKS, STREAK_DAYS, TIME_LEFT, TODAY } from "@/mock/quests";
+import { useQuest } from "@/lib/quest-store";
+import { QUEST_TASKS } from "@/mock/quests";
 
-function useCountdown() {
-  const [left, setLeft] = useState(TIME_LEFT.h * 3600 + TIME_LEFT.m * 60 + TIME_LEFT.s);
+function useCountdown(start: number) {
+  const [left, setLeft] = useState(start);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLeft(start);
+  }, [start]);
   useEffect(() => {
     const id = setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000);
     return () => clearInterval(id);
@@ -24,13 +28,13 @@ function useCountdown() {
 
 export default function QuestsPage() {
   const t = useT();
-  const { prefs } = usePrefs();
-  const live = flameState(prefs.questDone);
+  const quest = useQuest();
+  const live = quest.flame;
   const [preview, setPreview] = useState<"live" | FlameState>("live");
   const state: FlameState = preview === "live" ? live : preview;
-  const done = QUEST_TASKS.filter((q) => prefs.questDone.includes(q.id)).length;
-  const streak = state === "lit" ? STREAK_DAYS + 1 : state === "out" ? 0 : STREAK_DAYS;
-  const clock = useCountdown();
+  const done = QUEST_TASKS.filter((q) => quest.done.includes(q.id)).length;
+  const streak = preview === "live" ? quest.streak : state === "out" ? 0 : state === "lit" ? quest.streak + (live === "lit" ? 0 : 1) : quest.streak;
+  const clock = useCountdown(quest.secondsLeft);
 
   const headline: Record<FlameState, [string, string]> = {
     lit: ["ไฟของวันนี้ลุกแล้ว!", "Today's flame is lit!"],
@@ -57,7 +61,7 @@ export default function QuestsPage() {
               <span className="tabular">{clock}</span> {t("ก่อนเที่ยงคืน", "until midnight")}
             </p>
           )}
-          <p className="mt-4 text-sm text-fg-3">{t(`สถิติสูงสุด ${BEST_STREAK} วัน`, `Best: ${BEST_STREAK} days`)}</p>
+          <p className="mt-4 text-sm text-fg-3">{t(`สถิติสูงสุด ${quest.best} วัน`, `Best: ${quest.best} days`)}</p>
         </section>
 
         {/* Today's quest */}
@@ -113,14 +117,14 @@ export default function QuestsPage() {
         <h2 id="month-h" className="font-display text-lg font-semibold">{t("พฤศจิกายน", "November")}</h2>
         <ol className="mt-4 grid grid-cols-7 gap-2 sm:gap-3">
           {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
-            const st = d === TODAY ? state : MONTH_HISTORY[d];
-            const future = d > TODAY;
+            const st = d === quest.todayDom ? state : quest.month[d];
+            const future = d > quest.todayDom;
             return (
               <li
                 key={d}
                 className={cx(
                   "flex aspect-square flex-col items-center justify-center gap-0.5 rounded-[var(--radius-btn)] border text-xs sm:text-sm",
-                  d === TODAY ? "border-accent" : "border-line",
+                  d === quest.todayDom ? "border-accent" : "border-line",
                   future && "opacity-40",
                 )}
                 aria-label={`${d}: ${future ? "-" : st}`}
