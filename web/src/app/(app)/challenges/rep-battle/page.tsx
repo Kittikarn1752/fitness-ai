@@ -121,15 +121,6 @@ export default function RepBattlePage() {
             <Badge tone="accent">{t("อนุมัติแล้ว", "Approved")}</Badge>
           </div>
 
-          {camOn && kind && (
-            <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
-              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} />
-              {phase === "setup" && camStatus === "ready" && (
-                <p className="mt-2 text-sm text-fg-2">{t("เริ่มจากท่ายืดสุด (ยืนตรง / แขนตรง) กล้องจะเริ่มนับเมื่อเห็นท่าเตรียม", "Start in the extended position (standing tall / arms straight) — counting starts once the camera sees it.")}</p>
-              )}
-            </div>
-          )}
-
           {phase === "setup" && (
             <div className="mt-6 space-y-6">
               <div>
@@ -164,6 +155,20 @@ export default function RepBattlePage() {
                   <p className="mt-3 text-sm text-fg-2">{t("ท่านี้ยังนับด้วยกล้องไม่ได้ — ใช้การแตะนับ หรือเลือกสควอท วิดพื้น หรือม้วนแขน", "The camera can't count this move yet — tap to count, or pick squat, push-up or curl.")}</p>
                 )}
               </div>
+            </div>
+          )}
+
+          {camOn && kind && (
+            <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
+              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} />
+              {phase === "setup" && camStatus === "ready" && (
+                <p className="mt-2 text-sm text-fg-2">{t("เริ่มจากท่ายืดสุด (ยืนตรง / แขนตรง) กล้องจะเริ่มนับเมื่อเห็นท่าเตรียม", "Start in the extended position (standing tall / arms straight) — counting starts once the camera sees it.")}</p>
+              )}
+            </div>
+          )}
+
+          {phase === "setup" && (
+            <div className="mt-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-fg-2">
                   {best > 0
