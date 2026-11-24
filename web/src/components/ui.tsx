@@ -166,14 +166,16 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cx(
-        "relative h-7 w-12 shrink-0 rounded-full border transition-colors",
+        // flex track + padding: the knob always stays inside (an absolute knob without `left` sits at the button's centre)
+        "inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors",
         checked ? "border-accent bg-accent" : "border-line bg-surface-3",
       )}
     >
       <span
+        aria-hidden
         className={cx(
-          "absolute top-0.5 size-5.5 rounded-full transition-transform",
-          checked ? "translate-x-[22px] bg-on-accent" : "translate-x-0.5 bg-fg-2",
+          "size-5.5 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-out motion-reduce:transition-none",
+          checked ? "translate-x-5 bg-on-accent" : "translate-x-0 bg-fg-2",
         )}
       />
     </button>

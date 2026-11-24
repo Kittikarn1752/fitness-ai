@@ -415,7 +415,7 @@ export default function Onboarding() {
                 })}
               </div>
               <p className="mt-3 text-sm text-fg-2">
-                {t("เลือก “น้ำหนักตัว” = ไม่ใช้อุปกรณ์ (เสื่อเลือกเพิ่มได้)", "“Bodyweight” means no equipment (a mat can still be added).")}
+                {t("เลือก “ไม่มีอุปกรณ์” ถ้าจะฝึกด้วยน้ำหนักตัวอย่างเดียว (เลือกเสื่อเพิ่มได้)", "Pick “No equipment” to train with bodyweight only (you can still add a mat).")}
               </p>
             </div>
           )}

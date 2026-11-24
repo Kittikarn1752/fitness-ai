@@ -82,7 +82,7 @@ export const GROUP_LABEL: Record<MuscleGroup, L> = {
 };
 
 export const EQUIPMENT_LABEL: Record<EquipmentId, L> = {
-  bodyweight: { th: "น้ำหนักตัว", en: "Bodyweight" },
+  bodyweight: { th: "ไม่มีอุปกรณ์", en: "No equipment" },
   dumbbells: { th: "ดัมเบล", en: "Dumbbells" },
   bands: { th: "ยางยืด", en: "Resistance bands" },
   bench: { th: "ม้านั่ง", en: "Bench" },
