@@ -11,7 +11,7 @@ import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, repsLabel, type Exercise } from "@/mock/exercises";
-import { TODAY_DOW } from "@/mock/plan";
+import { todayDay } from "@/mock/plan";
 import { flameState, QUEST_TASKS, STREAK_DAYS } from "@/mock/quests";
 
 type Phase = "work" | "rest" | "done";
@@ -40,8 +40,9 @@ function SessionInner() {
   const params = useSearchParams();
   const { prefs, ready, set: setPrefs } = usePrefs();
   const plan = usePlan();
-  const dayId = params.get("day") ?? `d${TODAY_DOW}`;
-  const day = plan.find((d) => d.id === dayId) ?? plan[TODAY_DOW];
+  const today = todayDay(plan);
+  const dayId = params.get("day") ?? today.id;
+  const day = plan.find((d) => d.id === dayId) ?? today;
   const list: Exercise[] = useMemo(
     () => (day.exercises.length ? day.exercises : ["glute-bridge", "dead-bug"]).map((id) => byId(id)!).filter(Boolean),
     [day.exercises],

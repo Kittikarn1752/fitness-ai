@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
-import { useMemo } from "react";
 import { cx, Tally } from "./ui";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
-import { buildPlan } from "@/mock/plan";
+import { usePlanStore } from "@/lib/plan-store";
 import { QUEST_TASKS, TIME_LEFT } from "@/mock/quests";
 
+/** This week's days (server plan in real mode, demo week otherwise). */
 export function usePlan() {
-  const { prefs } = usePrefs();
-  return useMemo(() => buildPlan(prefs.profile, prefs.planOrder), [prefs.profile, prefs.planOrder]);
+  return usePlanStore().days;
 }
 
 export function QuestList({ compact = false }: { compact?: boolean }) {

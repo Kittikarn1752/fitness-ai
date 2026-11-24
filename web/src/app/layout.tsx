@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Thai, Kanit } from "next/font/google";
 import { CatalogProvider } from "@/lib/catalog";
+import { PlanProvider } from "@/lib/plan-store";
 import { PREPAINT_SCRIPT, PrefsProvider } from "@/lib/prefs";
 import "./globals.css";
 
@@ -55,7 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           ข้ามไปเนื้อหาหลัก / Skip to content
         </a>
         <PrefsProvider>
-          <CatalogProvider>{children}</CatalogProvider>
+          <CatalogProvider>
+            <PlanProvider>{children}</PlanProvider>
+          </CatalogProvider>
         </PrefsProvider>
       </body>
     </html>

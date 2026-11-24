@@ -11,7 +11,7 @@ import { Embers, SpotlightCard, WordReveal } from "@/components/cinema";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, GROUP_LABEL } from "@/mock/exercises";
-import { DOW, DOW_SHORT, nextWorkout, orderDays, TODAY_DOW, todayDay, WEEK_NO } from "@/mock/plan";
+import { DOW, DOW_SHORT, nextWorkout, orderDays, todayDay, WEEK_NO } from "@/mock/plan";
 
 function useGreeting() {
   const t = useT();
@@ -35,7 +35,7 @@ const TOUR: [string, string, string, string][] = [
 export default function Home() {
   const t = useT();
   const greet = useGreeting();
-  const { prefs, set } = usePrefs();
+  const { prefs, set, real } = usePrefs();
   const plan = usePlan();
   const today = todayDay(plan);
   const next = nextWorkout(plan);
@@ -52,7 +52,8 @@ export default function Home() {
     <div className="space-y-6">
       <div>
         <p className="text-fg-2">
-          {t.l(DOW[TODAY_DOW])} · {t(`สัปดาห์ที่ ${WEEK_NO}`, `Week ${WEEK_NO}`)}
+          {t.l(DOW[today.dow])}
+          {!real && <> · {t(`สัปดาห์ที่ ${WEEK_NO}`, `Week ${WEEK_NO}`)}</>}
         </p>
         <h1 className="font-display text-3xl font-semibold sm:text-5xl">
           <WordReveal key={greet} text={`${greet}, ${prefs.locale === "th" ? prefs.profile.name : prefs.profile.displayName}`} locale={t.locale} />
@@ -146,6 +147,7 @@ export default function Home() {
                       d.status === "done" && "bg-accent",
                       d.status === "today" && "border-2 border-accent",
                       d.status === "upcoming" && d.kind !== "rest" && "bg-surface-3",
+                      d.status === "past" && d.kind !== "rest" && "bg-surface-3 opacity-40",
                       d.kind === "rest" && "border border-dashed border-line",
                     )}
                   />

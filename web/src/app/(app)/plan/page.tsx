@@ -11,21 +11,23 @@ import { ExerciseVisual } from "@/components/visual";
 import { useT } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId, GROUP_LABEL, repsLabel } from "@/mock/exercises";
-import { alternativesFor, DOW, DOW_SHORT, orderDays, planReasons, TODAY_DOW, WEEK_NO } from "@/mock/plan";
+import { alternativesFor, DOW, DOW_SHORT, orderDays, planReasons, todayDay } from "@/mock/plan";
+import { usePlanStore } from "@/lib/plan-store";
 
 function PlanInner() {
   const t = useT();
   const params = useSearchParams();
-  const { prefs, set } = usePrefs();
+  const { prefs } = usePrefs();
   const plan = usePlan();
   const week = orderDays(plan, prefs.profile.weekStart);
-  const [sel, setSel] = useState(`d${TODAY_DOW}`);
+  const store = usePlanStore();
+  const [sel, setSel] = useState(() => todayDay(plan).id);
   const [edit, setEdit] = useState(params.get("edit") === "1");
   const [swapFor, setSwapFor] = useState<string | null>(null);
   const [confirmRegen, setConfirmRegen] = useState(false);
   const day = plan.find((d) => d.id === sel)!;
 
-  const writeOrder = (ids: string[]) => set({ planOrder: { ...prefs.planOrder, [day.id]: ids } });
+  const writeOrder = (ids: string[]) => void store.writeDay(day.id, ids);
   const move = (i: number, dir: -1 | 1) => {
     const ids = [...day.exercises];
     const j = i + dir;
@@ -38,7 +40,7 @@ function PlanInner() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-fg-2">{t(`สัปดาห์ที่ ${WEEK_NO}`, `Week ${WEEK_NO}`)}</p>
+          <p className="text-fg-2">{store.saving ? t("กำลังบันทึก…", "Saving…") : t("สัปดาห์นี้", "This week")}</p>
           <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("แผนสัปดาห์นี้", "This week's plan")}</h1>
         </div>
         <div className="flex gap-2">
@@ -235,7 +237,7 @@ function PlanInner() {
             </Button>
             <Button
               onClick={() => {
-                set({ planOrder: {} });
+                void store.regenerate();
                 setConfirmRegen(false);
               }}
             >

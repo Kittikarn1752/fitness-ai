@@ -10,9 +10,9 @@ import { ExerciseVisual } from "@/components/visual";
 import { usePlan } from "@/components/quest";
 import { Badge, Button, ButtonLink, Dialog, ProtoNote, Segmented } from "@/components/ui";
 import { useT } from "@/lib/i18n";
-import { usePrefs } from "@/lib/prefs";
 import { EQUIPMENT_LABEL, groupsFor, LEVEL_LABEL, MUSCLE_LABEL, repsLabel } from "@/mock/exercises";
 import { useCatalog } from "@/lib/catalog";
+import { usePlanStore } from "@/lib/plan-store";
 import { DOW } from "@/mock/plan";
 
 export default function ExerciseDetail() {
@@ -20,8 +20,8 @@ export default function ExerciseDetail() {
   const { id } = useParams<{ id: string }>();
   const catalog = useCatalog();
   const e = catalog.byId(id);
-  const { prefs, set } = usePrefs();
   const plan = usePlan();
+  const planStore = usePlanStore();
   const labels = useBodyMapLabels();
   const [view, setView] = useState<"loop" | "steps">("loop");
   const [adding, setAdding] = useState(false);
@@ -202,7 +202,7 @@ export default function ExerciseDetail() {
               <button
                 className="w-full rounded-[var(--radius-btn)] border border-line p-3 text-left text-fg hover:bg-surface-2"
                 onClick={() => {
-                  if (!d.exercises.includes(e.id)) set({ planOrder: { ...prefs.planOrder, [d.id]: [...d.exercises, e.id] } });
+                  if (!d.exercises.includes(e.id)) void planStore.writeDay(d.id, [...d.exercises, e.id]);
                   setAdded(t.l(DOW[d.dow]));
                   setAdding(false);
                 }}
