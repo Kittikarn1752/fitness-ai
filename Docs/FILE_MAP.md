@@ -38,6 +38,7 @@ This is the intended documentation map. Update the source-code section after the
 | `web/src/proxy.ts` | Session refresh + server-side protection of private routes (no-op in demo mode) |
 | `web/src/lib/supabase/` | `config` (env + protected paths), `client` (browser), `server` (RLS-bound server client) |
 | `web/src/app/auth/` | `callback` (OAuth code exchange), `signout` |
+| `web/vercel.json` | Vercel config: functions in `sin1` (Singapore) next to Supabase |
 | `web/.env.example` | Env placeholders (real values only in `web/.env.local`, git-ignored) |
 | `supabase/migrations/` | SQL migrations (apply via Supabase SQL Editor or CLI) |
 | `supabase/tests/` | pgTAP RLS tests (need local Supabase) |
