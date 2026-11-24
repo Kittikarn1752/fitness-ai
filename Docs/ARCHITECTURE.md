@@ -95,7 +95,7 @@ RLS pattern: `using (user_id = auth.uid()) with check (user_id = auth.uid())` on
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | Supabase project (anon/publishable key; RLS protects data) |
 | `GEMINI_API_KEY` | server only | owner's key |
 | `GEMINI_MODEL` | server only | default `gemini-3.5-flash-lite` |
-| `AI_DAILY_REQUEST_CAP` | server only | per-user limit (default 30; also keeps the demo inside free-tier quotas) |
+| `AI_DAILY_REQUEST_CAP` | server only | per-user daily limit (default 100, owner 2026-11-24; also keeps one user from using up the shared free-tier quota) |
 Local development uses the Supabase CLI (local Postgres + auth emulator); migrations live in `supabase/migrations/` and are applied to cloud only by the owner.
 
 ## 10. Out of scope (this stage)

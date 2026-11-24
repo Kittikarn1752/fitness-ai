@@ -22,7 +22,7 @@
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key | ปลอดภัยที่จะอยู่ในเบราว์เซอร์ (RLS ป้องกันข้อมูล) |
 | `GEMINI_API_KEY` | คีย์ Gemini | ติ๊ก **Sensitive** · ห้ามขึ้นต้นด้วย `NEXT_PUBLIC_` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | |
-| `AI_DAILY_REQUEST_CAP` | `30` | จำนวนคำถามโค้ชต่อคนต่อวัน |
+| `AI_DAILY_REQUEST_CAP` | `100` | จำนวนคำถามโค้ชต่อคนต่อวัน |
 
 ไม่ต้องใช้ `service_role` key — แอปไม่ใช้คีย์นี้เลย (การลบบัญชีทำผ่านฟังก์ชันในฐานข้อมูล)
 

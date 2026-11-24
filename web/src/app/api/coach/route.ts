@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return fail(503, "not_configured");
 
-  const cap = Math.max(1, Number(process.env.AI_DAILY_REQUEST_CAP) || 30);
+  const cap = Math.max(1, Number(process.env.AI_DAILY_REQUEST_CAP) || 100);
   const day = localDate(new Date(), prof.data?.timezone || "Asia/Bangkok");
   const bump = await sb.rpc("bump_ai_usage", { p_day: day });
   if (bump.error) return fail(500, "failed");
