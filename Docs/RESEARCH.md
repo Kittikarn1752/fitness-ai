@@ -84,6 +84,8 @@ Source: https://github.com/ozansozuozgit/flow-exercise-dataset (README, LICENSE,
 
 **Decision (owner, 2026-11-22):** hybrid adopted for the prototype — 10 Flow frame sets copied to `web/public/art/flow/` (committed, CC0, with NOTICE.md); rendered via CSS mask in `web/src/components/visual.tsx` with our body-map overlay. Plank and floor press keep our figures (Flow only had different variants). Form review still required before production.
 
+**Expansion (owner, 2026-11-24):** 28 more frame sets (total 40, list in `web/public/art/flow/NOTICE.md`). Checked 2026-11-24: repo `main` last pushed 2026-09-13; every frame's SHA-256 matched the dataset's `data/checksums.json`; files scanned (no scripts, event handlers, external refs, foreignObject or embedded images); each move visually checked on a contact sheet. Dataset has no plain bodyweight squat → used 1685 "squat to overhead reach". Still AI-generated and not professionally form-reviewed.
+
 ---
 
 ## R-03 · Animation & scroll libraries (checked 2026-11-23 via npm registry)

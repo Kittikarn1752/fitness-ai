@@ -58,6 +58,7 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - **Age 13+** for the app. Because Gemini's terms require 18+, the AI coach is locked (server-enforced) for 13–17. Re-confirmed 2026-11-24: owner asked about opening the chat to 13+, was shown the Gemini terms conflict, and chose to keep the coach 18+.
 - **AI coach daily cap = 100 questions per user (owner, 2026-11-24)**, raised from 30. Kept (not removed) because all users share one free-tier Gemini quota; configurable via `AI_DAILY_REQUEST_CAP`.
 - **Gender + editable age (owner, 2026-11-24):** optional gender (ชาย/หญิง/ไม่ระบุ) at onboarding and in Settings; it does not affect the plan and is never sent to the AI. Age stays self-declared and is **freely editable** in Settings (13–100); the 18+ coach gate follows the saved age (owner accepted that users can change it).
+- **Exercise library = 40 Flow moves (owner, 2026-11-24)**, up from 12: 28 added so every equipment choice (bands, kettlebell, barbell, gym machines, pull-up bar) has moves; all still `pending` form/content review. Plan engine v2 picks per slot by equipment, experience level and limitations (original move first). Not the full 1,324-move dataset: unreviewed AI-generated frames and English-only data are not suitable for beginners at scale.
 - Free hosting tiers for the demo (Vercel Hobby, Supabase free).
 - Coach chat history stays in the browser only.
 
