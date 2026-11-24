@@ -5,6 +5,7 @@ import { Check, Minus, Plus, X } from "lucide-react";
 import {
   forwardRef,
   useEffect,
+  useId,
   useRef,
   type ButtonHTMLAttributes,
   type ComponentProps,
@@ -301,6 +302,7 @@ export function Dialog({
   footer?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -311,11 +313,11 @@ export function Dialog({
     <dialog
       ref={ref}
       onClose={onClose}
-      aria-labelledby="dlg-title"
+      aria-labelledby={titleId}
       className="m-auto w-[min(92vw,460px)] rounded-[var(--radius-hero)] border border-line bg-surface-1 p-0 text-fg shadow-2xl"
     >
       <div className="flex items-start justify-between gap-4 p-6 pb-2">
-        <h2 id="dlg-title" className="font-display text-xl font-semibold">
+        <h2 id={titleId} className="font-display text-xl font-semibold">
           {title}
         </h2>
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-full text-fg-2 hover:bg-surface-2">

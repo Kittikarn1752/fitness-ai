@@ -69,7 +69,7 @@ export default function LibraryPage() {
         </label>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Filters */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:h-fit" aria-label={t("ตัวกรอง", "Filters")}>
           <div className="card hidden p-4 lg:block">
