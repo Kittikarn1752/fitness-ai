@@ -7,7 +7,7 @@ import { EquipmentIcon, Flame } from "@/components/art";
 import { Avatar } from "@/components/shell";
 import { Button, Chip, cx, Dialog, Segmented, Stepper, Switch } from "@/components/ui";
 import { useT } from "@/lib/i18n";
-import { usePrefs, type Goal, type Locale, type ThemeId } from "@/lib/prefs";
+import { STORAGE_KEY, usePrefs, type Goal, type Locale, type ThemeId } from "@/lib/prefs";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { EQUIPMENT_LABEL } from "@/mock/exercises";
 import { DOW } from "@/mock/plan";
@@ -178,7 +178,19 @@ export default function SettingsPage() {
                 <Download className="size-4" aria-hidden /> {t("ส่งออกข้อมูลของฉัน", "Export my data")}
               </Button>
               {isSupabaseConfigured() ? (
-                <form action="/auth/signout" method="post">
+                <form
+                  action="/auth/signout"
+                  method="post"
+                  onSubmit={() => {
+                    // shared-device privacy: drop this account's local copies before the next sign-in
+                    try {
+                      window.sessionStorage.removeItem("fitness-ai:coach-history");
+                      window.localStorage.removeItem(STORAGE_KEY);
+                    } catch {
+                      /* storage unavailable */
+                    }
+                  }}
+                >
                   <Button type="submit" variant="secondary">
                     <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
                   </Button>

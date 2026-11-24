@@ -39,7 +39,8 @@ export function GoogleButton({
     setBusy(true);
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      // select_account: Google always shows the account chooser, so users can switch accounts after signing out
+      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: "select_account" } },
     });
     if (error) setBusy(false);
   };
