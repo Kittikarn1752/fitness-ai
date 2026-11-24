@@ -42,7 +42,7 @@ export function orderDays(days: PlanDay[], weekStart: "mon" | "sun") {
   return weekStart === "sun" ? [days[6], ...days.slice(0, 6)] : days;
 }
 export function todayDay(days: PlanDay[]) {
-  return days.find((d) => d.status === "today") ?? days[TODAY_DOW];
+  return days.find((d) => d.isToday) ?? days.find((d) => d.status === "today") ?? days[TODAY_DOW];
 }
 export function nextWorkout(days: PlanDay[]) {
   const today = days.findIndex((d) => d.status === "today");

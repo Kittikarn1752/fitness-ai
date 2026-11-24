@@ -64,6 +64,7 @@ function toDays(rows: DayRow[], todayDow: number): PlanDay[] {
       minutes: r.minutes,
       exercises: r.exercise_ids,
       edited: r.edited,
+      isToday: r.dow === todayDow,
       status: r.kind === "rest" ? "rest" : r.dow < todayDow ? "past" : r.dow === todayDow ? "today" : "upcoming",
     }));
 }

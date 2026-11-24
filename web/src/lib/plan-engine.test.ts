@@ -46,6 +46,12 @@ describe("plan engine", () => {
     expect(w[2].status).toBe("past");
     expect(w[3].status).toBe("today");
     expect(w[4].status).toBe("upcoming");
+    expect(w.filter((d) => d.isToday).map((d) => d.dow)).toEqual([3]);
+  });
+  it("flags today even when it is a rest day", () => {
+    const w = generateWeek({ ...base, frequency: 3 }, EXERCISES, 1); // Tue is a rest day for 3×/week
+    expect(w[1].kind).toBe("rest");
+    expect(w[1].isToday).toBe(true);
   });
   it("keeps manual overrides", () => {
     const w = generateWeek(base, EXERCISES, 0, { d0: ["dead-bug"] });

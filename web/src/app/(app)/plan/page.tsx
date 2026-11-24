@@ -21,7 +21,9 @@ function PlanInner() {
   const plan = usePlan();
   const week = orderDays(plan, prefs.profile.weekStart);
   const store = usePlanStore();
-  const [sel, setSel] = useState(() => todayDay(plan).id);
+  // until the user picks a day, follow "today" (known only after the plan/date loads)
+  const [picked, setSel] = useState<string | null>(null);
+  const sel = picked ?? todayDay(plan).id;
   const [edit, setEdit] = useState(params.get("edit") === "1");
   const [swapFor, setSwapFor] = useState<string | null>(null);
   const [confirmRegen, setConfirmRegen] = useState(false);
@@ -75,7 +77,7 @@ function PlanInner() {
               <span className="flex items-center justify-between text-xs text-fg-2">
                 <span>{t.l(DOW_SHORT[d.dow])}</span>
                 {d.status === "done" && <Check className="size-4 text-success" aria-label={t("เสร็จแล้ว", "Done")} />}
-                {d.status === "today" && <Badge tone="accent">{t("วันนี้", "Today")}</Badge>}
+                {d.isToday && <Badge tone="accent">{t("วันนี้", "Today")}</Badge>}
               </span>
               {d.kind === "rest" ? (
                 <span className="flex items-center gap-1.5 text-fg-3">

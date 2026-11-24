@@ -20,6 +20,8 @@ export type PlanDay = {
   minutes: number;
   exercises: string[];
   status: DayStatus;
+  /** true for the user's current weekday (also on rest days) */
+  isToday?: boolean;
   edited?: boolean;
 };
 
@@ -110,15 +112,16 @@ export function generateWeek(p: EngineProfile, catalog: Exercise[], todayDow: nu
     const id = `d${dow}`;
     const idx = days.indexOf(dow);
     const status: DayStatus = idx < 0 ? "rest" : dow < todayDow ? "past" : dow === todayDow ? "today" : "upcoming";
-    if (idx < 0) return { id, dow, kind: "rest", title: { th: "วันพัก", en: "Rest" }, focus: [], minutes: 0, exercises: [], status: "rest" } as PlanDay;
+    const isToday = dow === todayDow;
+    if (idx < 0) return { id, dow, kind: "rest", title: { th: "วันพัก", en: "Rest" }, focus: [], minutes: 0, exercises: [], status: "rest", isToday } as PlanDay;
     const key = rot[idx];
     if (key === "mobility") {
       const ids = overrides[id] ?? ["glute-bridge", "dead-bug"].filter((x) => byId(x));
-      return { id, dow, kind: "mobility", title: { th: "ยืดเหยียด · ไม่บังคับ", en: "Mobility · optional" }, focus: ["core"], minutes: 15, exercises: ids, status } as PlanDay;
+      return { id, dow, kind: "mobility", title: { th: "ยืดเหยียด · ไม่บังคับ", en: "Mobility · optional" }, focus: ["core"], minutes: 15, exercises: ids, status, isToday } as PlanDay;
     }
     const tpl = TEMPLATES[key];
     const ids = overrides[id] ?? Array.from(new Set(tpl.ids.map((x) => resolve(x, p, byId)).filter((x): x is string => !!x)));
-    return { id, dow, kind: "workout", title: tpl.title, focus: tpl.focus, minutes: 8 + ids.length * 5, exercises: ids, status } as PlanDay;
+    return { id, dow, kind: "workout", title: tpl.title, focus: tpl.focus, minutes: 8 + ids.length * 5, exercises: ids, status, isToday } as PlanDay;
   });
 }
 
