@@ -50,6 +50,10 @@ This is the intended documentation map. Update the source-code section after the
 | `web/src/lib/quest-store.tsx` | Quest/flame provider (server in real mode, mock in demo) |
 | `web/src/app/api/coach/route.ts` | AI coach route: auth, 18+, daily cap, Gemini streaming (server only) |
 | `web/src/lib/coach-prompt.ts` | Coach request schema + prompt builder (generic context only, tested) |
+| `web/src/lib/pose/rep-rules.ts` | Camera rep-counting rules (pure, tested; also used by the R-01 bench) |
+| `web/src/components/camera-counter.tsx` | Camera + MediaPipe hook and panel (privacy note, overlay, unclear state) |
+| `web/vendor/mediapipe/` | Vendored pose model + NOTICE; WASM copied by `web/scripts/copy-mediapipe.mjs` |
+| `research/pose-bench/web/` | R-01 bench (localhost, launch config `pose-bench`) |
 | `web/src/lib/battle.ts` | Rep Battle moves, durations, plausibility cap (tested) |
 | `web/src/lib/catalog.tsx` | Exercise catalog provider (DB in real mode, mock in demo mode) |
 | `Docs/DEPLOY_VERCEL.md` | Owner's Vercel deploy guide: env vars, Supabase redirect URLs, post-deploy checklist (Thai) |

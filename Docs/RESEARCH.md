@@ -6,7 +6,7 @@
 
 ## R-01 · Exercise-detection models for camera tracking (FINAL PHASE — started 2026-11-24)
 
-**Status:** owner approved the camera phase on 2026-11-24 and stage A (bench) on 2026-11-24. **Stage A done — results in “Bench results (stage A)” below.** Stage B (app integration) needs separate approval.
+**Status:** owner approved the camera phase on 2026-11-24 and stage A (bench) on 2026-11-24. **Stage A done — results in “Bench results (stage A)” below.** Stage B approved and built 2026-11-24: camera counting (beta) in Rep Battle — `web/src/components/camera-counter.tsx`, lite model vendored in `web/vendor/mediapipe/` (SHA-256 checked), WASM copied from the pinned npm package at dev/build. Real-device validation still pending.
 
 ### Task definition (owner's requirements)
 1. Find **more than 3** relevant GitHub repositories.
