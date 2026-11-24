@@ -4,9 +4,9 @@
 
 ---
 
-## R-01 · Exercise-detection models for camera tracking (FINAL PHASE — not started)
+## R-01 · Exercise-detection models for camera tracking (FINAL PHASE — started 2026-11-24)
 
-**Status:** planned task, owner-requested 2026-11-22. **Do not execute until the camera phase is approved** (see `.claude/skills/pose-tracking/SKILL.md`). Preliminary desk research below was gathered on 2026-11-22 before the task was deferred. No model has been tested yet.
+**Status:** owner approved the camera phase on 2026-11-24 ("Start camera phase"). Desk research below dates from 2026-11-22; re-verification from 2026-11-24 is in the next section. **No model has been tested yet.** The bench run (stage A) is waiting for owner approval of the plan.
 
 ### Task definition (owner's requirements)
 1. Find **more than 3** relevant GitHub repositories.
@@ -41,6 +41,14 @@
 | 14 | [Google ML Kit pose classification guide](https://developers.google.com/ml-kit/vision/pose-detection/classifying-poses) | k-NN on landmarks + rep counting method | method | Method is portable | Docs | Official recipe for push-ups/squats. Needs a few hundred samples per class. |
 
 **Other relevant references:** the [exercise-recognition GitHub topic](https://github.com/topics/exercise-recognition) and the paper "Muscle Vision" ([arXiv 2203.12111](https://arxiv.org/pdf/2203.12111)).
+
+### Re-verified 2026-11-24 (facts, not tests)
+- `@mediapipe/tasks-vision` latest stable **1.2.3**, Apache-2.0, unpacked 31.4 MB (npm). Only `1.3.0-rc.*` builds are newer (pre-release, not used). Repo `google-ai-edge/mediapipe`: Apache-2.0, not archived, last push 2026-11-24.
+- Docs (developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker, read 2026-11-24): 33 landmarks in image coordinates plus 3D world coordinates (metres, hip-midpoint origin), with `visibility`/`presence` 0–1. Web: `runningMode: "VIDEO"` + `detectForVideo(video, timestampMs)`, `delegate: "GPU"` option. Docs load WASM from jsDelivr `@latest`, so we must **self-host a pinned copy** (no unpinned CDN). Model `.task` files are served by the app.
+- Model license: the HF Lite card (litert-community/MediaPipe-PoseLandmarker-Lite) states Apache-2.0, citing Google's "Model Card BlazePose GHUM 3D" PDF (not opened directly). Full/heavy cards not checked yet. Stated intended-use limits: single person, within ~4 m, head visible.
+- Browser/device support: **not stated** in the docs (no Safari/iOS statement) → must be measured on real devices.
+- Local: lite 5.8 MB, full 9.4 MB, heavy 30.7 MB `.task` files in `research/pose-bench/models/mediapipe/` (git-ignored).
+- Test-clip metadata (Wikimedia Commons API, 2026-11-24, not downloaded): Interval Push-ups 7.5 MB/51 s CC BY-SA 4.0; Eight Count T Push-Up 7.2 MB/73 s PD; Kettlebell Goblet Squat 3.2 MB/23 s CC BY-SA 4.0; Half squat 6.4 MB/79 s PD (CDC); Bicep Curls 5.4 MB/65 s PD (CDC); Navy plank challenge 21 MB/43 s PD but a **group** clip (unsuitable: single-person model).
 
 ### Assumptions (unverified)
 - No ready-made model was found that is both **trained for exercise recognition** and **permissively licensed + web-ready**. The likely route is MediaPipe landmarks plus our own exercise layer (angle state machines, optionally a small classifier trained on licensed or consented data).
