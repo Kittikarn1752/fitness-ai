@@ -1,0 +1,12 @@
+{
+  "name": "pose-bench",
+  "private": true,
+  "description": "R-01 research bench: MediaPipe Pose Landmarker + rep rules on openly licensed clips (not part of the app)",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3"
+  }
+}

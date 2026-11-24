@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "web", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "pose-bench",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["research/pose-bench/web/serve.mjs"],
+      "port": 5180,
+      "url": "http://127.0.0.1:5180"
     }
   ]
 }
