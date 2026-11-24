@@ -43,7 +43,7 @@ Next.js 16 notes: middleware is now `proxy.ts`; request APIs (`cookies()`, `para
 ## 4. Data model (Postgres, all user tables have RLS)
 | Table | Key columns | Notes |
 |---|---|---|
-| `profiles` | `user_id` PK→auth.users, `display_name`, `locale`, `theme`, `goal`, `experience`, `pushup_baseline`, `frequency`, `week_start`, `timezone` (IANA), `show_on_leaderboard`, `age_confirmed_18`, `onboarded_at` | timezone captured from the browser, editable |
+| `profiles` | `user_id` PK→auth.users, `display_name`, `locale`, `theme`, `gender` (optional), `goal`, `experience`, `pushup_baseline`, `frequency`, `week_start`, `timezone` (IANA), `show_on_leaderboard`, `age_confirmed_18`, `onboarded_at` | timezone captured from the browser, editable |
 | `body_metrics` | `user_id`, `age`, `height_cm`, `weight_kg`, `updated_at` | health-adjacent; owner-only |
 | `limitations` | `user_id`, `codes text[]`, `note text`, `consented_at` | **sensitive**; owner-only; never sent to AI unless the user enables it |
 | `equipment` | `user_id`, `items text[]`, `target_muscles text[]` | editable any time |

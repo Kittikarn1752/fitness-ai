@@ -57,6 +57,7 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - **Gemini free tier.** Consequence: no personal/health data is ever sent to Gemini; users are told messages may be reviewed by Google; paid tier required before any real launch.
 - **Age 13+** for the app. Because Gemini's terms require 18+, the AI coach is locked (server-enforced) for 13–17. Re-confirmed 2026-11-24: owner asked about opening the chat to 13+, was shown the Gemini terms conflict, and chose to keep the coach 18+.
 - **AI coach daily cap = 100 questions per user (owner, 2026-11-24)**, raised from 30. Kept (not removed) because all users share one free-tier Gemini quota; configurable via `AI_DAILY_REQUEST_CAP`.
+- **Gender + editable age (owner, 2026-11-24):** optional gender (ชาย/หญิง/ไม่ระบุ) at onboarding and in Settings; it does not affect the plan and is never sent to the AI. Age stays self-declared and is **freely editable** in Settings (13–100); the 18+ coach gate follows the saved age (owner accepted that users can change it).
 - Free hosting tiers for the demo (Vercel Hobby, Supabase free).
 - Coach chat history stays in the browser only.
 
