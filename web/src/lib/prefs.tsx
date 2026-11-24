@@ -32,6 +32,7 @@ export type Profile = {
   displayName: string;
   goal: Goal;
   age: number | null;
+  gender: "male" | "female" | "unspecified" | null;
   heightCm: number | null;
   weightKg: number | null;
   experience: Experience;
@@ -64,6 +65,7 @@ export const DEFAULT_PROFILE: Profile = {
   displayName: "Ploy",
   goal: "build",
   age: 28,
+  gender: null,
   heightCm: 162,
   weightKg: 56,
   experience: "new",
@@ -121,7 +123,7 @@ function load(): Prefs {
 /** Fields that the Settings screen can change (used to detect unsaved changes). */
 function settingsKey(p: Prefs) {
   const f = p.profile;
-  return JSON.stringify([p.locale, p.theme, p.showOnLeaderboard, f.displayName, f.goal, f.frequency, f.weekStart, f.equipment, f.limitations]);
+  return JSON.stringify([p.locale, p.theme, p.showOnLeaderboard, f.displayName, f.age, f.gender, f.goal, f.frequency, f.weekStart, f.equipment, f.limitations]);
 }
 
 function save(p: Prefs) {
@@ -171,6 +173,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
             name: d.displayName ?? "",
             displayName: d.displayName ?? "",
             age: d.age,
+            gender: d.gender,
             goal: d.goal ?? p.profile.goal,
             experience: d.experience ?? p.profile.experience,
             pushups: d.pushups ?? p.profile.pushups,
@@ -213,6 +216,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       const p = prefs.profile;
       const res = await saveSettings({
         displayName: p.displayName || undefined,
+        age: p.age !== null && p.age >= 13 && p.age <= 100 ? p.age : undefined,
+        gender: p.gender,
         locale: prefs.locale,
         theme: prefs.theme,
         goal: p.goal,

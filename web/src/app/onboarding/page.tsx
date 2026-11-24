@@ -137,6 +137,7 @@ export default function Onboarding() {
       const res = await saveOnboarding({
         displayName: profile.displayName,
         age: profile.age ?? 0,
+        gender: profile.gender ?? null,
         goal: profile.goal,
         experience: profile.experience,
         pushups: profile.pushups,
@@ -233,6 +234,21 @@ export default function Onboarding() {
                   <NumberInput value={draft.age} onChange={(v) => up({ age: v })} invalid={!!ageErr} suffix={t("ปี", "yrs")} min={13} max={100} />
                 </Field>
               </div>
+              <Field label={t("เพศ (ไม่บังคับ)", "Gender (optional)")} hint={t("ไม่มีผลต่อแผน และไม่ส่งให้ AI · แก้ได้ภายหลังในหน้าตั้งค่า", "Doesn't change your plan and is never sent to the AI · editable later in Settings")}>
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t("เพศ", "Gender")}>
+                  {(
+                    [
+                      { value: "male", label: t("ชาย", "Male") },
+                      { value: "female", label: t("หญิง", "Female") },
+                      { value: "unspecified", label: t("ไม่ระบุ", "Prefer not to say") },
+                    ] as const
+                  ).map((o) => (
+                    <Chip key={o.value} selected={draft.gender === o.value} onClick={() => up({ gender: draft.gender === o.value ? null : o.value })}>
+                      {o.label}
+                    </Chip>
+                  ))}
+                </div>
+              </Field>
 
               <div className="card p-5">
                 <label className="flex cursor-pointer items-start gap-3">

@@ -4,7 +4,7 @@ import { byId } from "./exercises";
 import { buildPlan } from "./plan";
 
 const base: Profile = {
-  name: "Test", displayName: "Test", goal: "build", age: 28, heightCm: null, weightKg: null, experience: "new",
+  name: "Test", displayName: "Test", goal: "build", age: 28, gender: null, heightCm: null, weightKg: null, experience: "new",
   pushups: "1-5", limitations: [], limitationsNote: "", frequency: 4, weekStart: "mon",
   muscles: ["legs"], equipment: ["bodyweight", "dumbbells", "mat"],
 };

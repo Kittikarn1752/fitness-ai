@@ -8,6 +8,7 @@ import { Avatar } from "@/components/shell";
 import { Button, Chip, cx, Dialog, Segmented, Stepper, Switch } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { STORAGE_KEY, usePrefs, type Goal, type Locale, type ThemeId } from "@/lib/prefs";
+import { MIN_AGE } from "@/lib/profile-schema";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { deleteMyAccount, exportMyData } from "@/server/account";
 import { EQUIPMENT_LABEL } from "@/mock/exercises";
@@ -37,6 +38,10 @@ export default function SettingsPage() {
   const p = prefs.profile;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletePhrase, setDeletePhrase] = useState("");
+  const [ageDraft, setAgeDraft] = useState<string | null>(null); // null = show the saved age
+  const ageText = ageDraft ?? (p.age === null ? "" : String(p.age));
+  const ageNum = Number(ageText);
+  const ageErr = ageText === "" ? null : !Number.isInteger(ageNum) || ageNum < MIN_AGE ? t("ต้องอายุ 13 ปีขึ้นไป", "Must be 13 or older") : ageNum > 100 ? t("กรอกอายุระหว่าง 13–100 ปี", "Enter an age between 13 and 100") : null;
   const [account, setAccount] = useState<{ busy?: "export" | "delete"; error?: string }>({});
   const real = isSupabaseConfigured();
   const flip = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -81,6 +86,7 @@ export default function SettingsPage() {
   const index = [
     ["appearance", "รูปลักษณ์", "Appearance"],
     ["language", "ภาษา", "Language"],
+    ["profile", "ข้อมูลส่วนตัว", "Personal info"],
     ["training", "การฝึก", "Training"],
     ["equipment", "อุปกรณ์", "Equipment"],
     ["privacy", "ความเป็นส่วนตัว", "Privacy"],
@@ -142,6 +148,50 @@ export default function SettingsPage() {
 
           <Section id="language" title={t("ภาษา", "Language")}>
             <Segmented<Locale> label={t("ภาษา", "Language")} value={prefs.locale} onChange={(v) => set({ locale: v })} options={[{ value: "th", label: "ไทย" }, { value: "en", label: "English" }]} />
+          </Section>
+
+          <Section id="profile" title={t("ข้อมูลส่วนตัว", "Personal info")} desc={t("แก้ได้เสมอถ้ากรอกผิด · ไม่ส่งให้ AI", "Fix it any time · never sent to the AI")}>
+            <div className="space-y-5">
+              <label className="flex flex-wrap items-center justify-between gap-3">
+                <span>{t("อายุ", "Age")}</span>
+                <span className="flex items-center gap-2">
+                  <input
+                    inputMode="numeric"
+                    value={ageText}
+                    aria-invalid={!!ageErr || undefined}
+                    aria-describedby="age-help"
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/[^0-9]/g, "").slice(0, 3);
+                      setAgeDraft(v);
+                      const n = Number(v);
+                      if (v && Number.isInteger(n) && n >= MIN_AGE && n <= 100) setProfile({ age: n });
+                    }}
+                    onBlur={() => setAgeDraft(null)}
+                    className={cx("h-11 w-24 rounded-full border bg-surface-2 px-4 text-center tabular", ageErr ? "border-danger" : "border-line")}
+                  />
+                  <span className="text-fg-2">{t("ปี", "yrs")}</span>
+                </span>
+              </label>
+              <p id="age-help" className={cx("-mt-3 text-sm", ageErr ? "text-danger" : "text-fg-3")} role={ageErr ? "alert" : undefined}>
+                {ageErr ?? t("โค้ช AI ใช้ได้เมื่ออายุ 18 ปีขึ้นไป", "The AI coach is available from age 18")}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span id="gender-label">{t("เพศ (ไม่บังคับ)", "Gender (optional)")}</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="gender-label">
+                  {(
+                    [
+                      { value: "male", label: t("ชาย", "Male") },
+                      { value: "female", label: t("หญิง", "Female") },
+                      { value: "unspecified", label: t("ไม่ระบุ", "Prefer not to say") },
+                    ] as const
+                  ).map((o) => (
+                    <Chip key={o.value} selected={p.gender === o.value} onClick={() => setProfile({ gender: p.gender === o.value ? null : o.value })}>
+                      {o.label}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            </div>
           </Section>
 
           <Section id="training" title={t("การฝึก", "Training")} desc={t("เปลี่ยนแล้วแผนจะคำนวณใหม่", "Your plan updates when these change")}>

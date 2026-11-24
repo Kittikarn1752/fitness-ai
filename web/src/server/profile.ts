@@ -17,6 +17,7 @@ export type ServerProfile = {
   locale: "th" | "en";
   theme: "obsidian" | "wellness" | "neon";
   age: number | null;
+  gender: "male" | "female" | "unspecified" | null;
   goal: "lose" | "build" | "maintain" | null;
   experience: "new" | "some" | "regular" | null;
   pushups: "0" | "1-5" | "6-15" | "16+" | "unsure" | null;
@@ -51,6 +52,7 @@ export async function loadMyProfile(): Promise<Result<ServerProfile>> {
         locale: r?.locale ?? "th",
         theme: r?.theme ?? "obsidian",
         age: r?.age ?? null,
+        gender: r?.gender ?? null,
         goal: r?.goal ?? null,
         experience: r?.experience ?? null,
         pushups: r?.pushup_baseline ?? null,
@@ -83,6 +85,7 @@ export async function saveOnboarding(input: OnboardingInput): Promise<Result> {
       user_id: uid,
       display_name: v.displayName,
       age: v.age,
+      gender: v.gender,
       goal: v.goal,
       experience: v.experience,
       pushup_baseline: v.pushups,
@@ -122,6 +125,8 @@ export async function saveSettings(input: SettingsInput): Promise<Result> {
     const { sb, uid } = await requireUser();
     const prof: Record<string, unknown> = {};
     if (v.displayName !== undefined) prof.display_name = v.displayName;
+    if (v.age !== undefined) prof.age = v.age;
+    if (v.gender !== undefined) prof.gender = v.gender;
     if (v.locale) prof.locale = v.locale;
     if (v.theme) prof.theme = v.theme;
     if (v.goal) prof.goal = v.goal;
