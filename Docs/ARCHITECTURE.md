@@ -74,6 +74,7 @@ RLS pattern: `using (user_id = auth.uid()) with check (user_id = auth.uid())` on
 - Anti-cheat assumptions: client clocks are ignored; timezone changes are rate-limited (e.g. once per 24 h) to stop day-skipping. Edge cases in `TEST_PLAN.md`.
 
 ## 7. AI coach (Gemini, server only)
+- **Implemented in S7 (2026-11-24):** `web/src/app/api/coach/route.ts` + `web/src/lib/coach-prompt.ts`; cap counter `ai_usage` written only through `bump_ai_usage()` (atomic, always increments). The coach-consent toggles live in the browser (no `ai_context` table); the limitations toggle was removed because limitation notes are never sent.
 - `POST /api/coach` (Node runtime Route Handler): auth required → zod (≤ 500 chars) → per-user daily cap from `ai_usage` → build prompt from **only the context the user enabled** → `@google/genai` with `GEMINI_MODEL` → stream text back.
 - System instructions: general fitness guidance only; never diagnose or prescribe treatment; for pain/urgent symptoms advise stopping and seeking professional/medical help; nutrition general and non-extreme; answer in the user's locale; say when unsure.
 - Errors: missing/invalid key → friendly "coach unavailable" (503); provider/quota errors → retry-later message; nothing is logged except counts/tokens.

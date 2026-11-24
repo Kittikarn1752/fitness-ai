@@ -2,17 +2,31 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Info, Repeat2 } from "lucide-react";
+import { ArrowUp, Info, Lock, Repeat2, ShieldAlert } from "lucide-react";
 import { CoachMark } from "@/components/art";
-import { Badge, cx, Switch } from "@/components/ui";
+import { Badge, Switch } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
 import { useT, type L } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { byId } from "@/mock/exercises";
 
-type Msg = { from: "me" | "coach"; text: L; swaps?: string[]; note?: L };
+type Msg = { from: "me" | "coach"; text: L; swaps?: string[]; note?: L; error?: boolean };
 
-/** Canned sample replies — NO live AI calls in the prototype (Gemini runs server-side later). */
+const HISTORY_KEY = "fitness-ai:coach-history"; // browser-only (sessionStorage) — never stored in our database
+const COACH_MIN_AGE = 18; // Gemini API terms (Docs/RESEARCH.md R-04); also enforced by /api/coach
+const ERR_MARK = "\n\u0000ERR"; // appended by the route if the upstream stream breaks
+
+const ERRORS: Record<string, L> = {
+  age: { th: "โค้ช AI เปิดให้ผู้ใช้อายุ 18 ปีขึ้นไปเท่านั้น", en: "The AI coach is for users aged 18 and over." },
+  limit: { th: "วันนี้ถามครบโควตาแล้ว พรุ่งนี้มาคุยกันใหม่นะ", en: "You've reached today's question limit. Come back tomorrow." },
+  busy: { th: "โค้ชไม่ว่างชั่วคราว ลองใหม่อีกสักครู่", en: "The coach is busy right now. Please try again shortly." },
+  not_configured: { th: "ยังไม่ได้ตั้งค่าโค้ช AI บนเซิร์ฟเวอร์ (เดโม)", en: "The AI coach isn't configured on the server yet (demo)." },
+  unauthenticated: { th: "กรุณาเข้าสู่ระบบอีกครั้ง", en: "Please sign in again." },
+  invalid: { th: "ข้อความไม่ถูกต้อง (ไม่เกิน 500 ตัวอักษร)", en: "Invalid message (500 characters max)." },
+  failed: { th: "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง", en: "Something went wrong. Please try again." },
+};
+
+/** Canned replies — used only in demo mode (no Supabase configured). */
 const SAMPLES: Record<string, Msg> = {
   knee: {
     from: "coach",
@@ -52,36 +66,145 @@ const CHIPS: { key: keyof typeof SAMPLES; label: L }[] = [
   { key: "knee", label: { th: "เข่าไม่สบาย ทำท่าไหนแทน", en: "Knee-friendly swaps" } },
 ];
 
+const plain = (s: string): L => ({ th: s, en: s });
+
 export default function CoachPage() {
   const t = useT();
-  const { prefs } = usePrefs();
-  const [msgs, setMsgs] = useState<Msg[]>([
-    { from: "me", text: { th: "ทำลันจ์แล้วเข่าไม่ค่อยสบาย ทำท่าไหนแทนได้บ้าง?", en: "Lunges feel uncomfortable on my knees. What can I do instead?" } },
-    SAMPLES.knee,
-  ]);
+  const { prefs, real, synced } = usePrefs();
+  const [msgs, setMsgs] = useState<Msg[]>(() =>
+    real
+      ? []
+      : [
+          { from: "me", text: { th: "ทำลันจ์แล้วเข่าไม่ค่อยสบาย ทำท่าไหนแทนได้บ้าง?", en: "Lunges feel uncomfortable on my knees. What can I do instead?" } },
+          SAMPLES.knee,
+        ],
+  );
   const [draft, setDraft] = useState("");
-  const [ctx, setCtx] = useState({ plan: true, equipment: true, goal: true, limits: false });
+  const [busy, setBusy] = useState(false);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [share, setShare] = useState({ plan: true, equipment: true, goal: true });
   const end = useRef<HTMLDivElement>(null);
+  const abort = useRef<AbortController | null>(null);
+  const locked = real && synced && (prefs.profile.age ?? 0) < COACH_MIN_AGE;
+  const waiting = real && !synced;
+
+  // restore this tab's history (real mode only)
+  useEffect(() => {
+    if (!real) return;
+    try {
+      const raw = window.sessionStorage.getItem(HISTORY_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (raw) setMsgs(JSON.parse(raw) as Msg[]);
+    } catch {
+      /* storage unavailable — history stays in memory */
+    }
+    return () => abort.current?.abort();
+  }, [real]);
+  useEffect(() => {
+    if (!real || busy) return;
+    try {
+      window.sessionStorage.setItem(HISTORY_KEY, JSON.stringify(msgs.filter((m) => !m.error).slice(-20)));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [msgs, real, busy]);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs]);
 
-  const ask = (text: L, reply: Msg) => setMsgs((m) => [...m, { from: "me", text }, reply]);
+  const askLive = async (q: string) => {
+    if (busy || locked || waiting) return;
+    const history = msgs
+      .filter((m) => !m.error && m.text.en.trim())
+      .slice(-6)
+      .map((m) => ({ role: m.from === "me" ? "user" : "model", text: m.text.en.slice(0, 1500) }));
+    setMsgs((m) => [...m, { from: "me", text: plain(q) }, { from: "coach", text: plain("") }]);
+    setBusy(true);
+    const patchLast = (fn: (prev: Msg) => Msg) => setMsgs((m) => [...m.slice(0, -1), fn(m[m.length - 1])]);
+    const ac = new AbortController();
+    abort.current = ac;
+    try {
+      const res = await fetch("/api/coach", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: q, locale: prefs.locale, history, share }),
+        signal: ac.signal,
+      });
+      if (!res.ok || !res.body) {
+        const code = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "failed";
+        patchLast(() => ({ from: "coach", text: ERRORS[code] ?? ERRORS.failed, error: true }));
+        if (code === "limit") setRemaining(0);
+        return;
+      }
+      const left = res.headers.get("x-ai-remaining");
+      if (left !== null) setRemaining(Number(left));
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let acc = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += dec.decode(value, { stream: true });
+        const broken = acc.includes(ERR_MARK);
+        const text = acc.replace(ERR_MARK, "");
+        patchLast((prev) => ({ ...prev, text: plain(text), ...(broken ? { note: ERRORS.failed } : {}) }));
+      }
+      if (!acc.replace(ERR_MARK, "").trim()) patchLast(() => ({ from: "coach", text: ERRORS.failed, error: true }));
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") patchLast(() => ({ from: "coach", text: ERRORS.failed, error: true }));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const chip = (c: (typeof CHIPS)[number]) =>
+    real ? void askLive(t.l(c.label)) : setMsgs((m) => [...m, { from: "me", text: c.label }, SAMPLES[c.key]]);
   const send = () => {
     const v = draft.trim();
-    if (!v) return;
+    if (!v || busy) return;
     setDraft("");
-    ask(
-      { th: v, en: v },
+    if (real) return void askLive(v);
+    setMsgs((m) => [
+      ...m,
+      { from: "me", text: plain(v) },
       {
         from: "coach",
         text: {
-          th: "(ตัวอย่าง) ในต้นแบบนี้โค้ชตอบด้วยข้อความตัวอย่างเท่านั้น เวอร์ชันจริงจะตอบจากแผนและข้อมูลที่คุณอนุญาต",
-          en: "(Sample) In this prototype the coach replies with sample text only. The real version answers from your plan and the data you allow.",
+          th: "(ตัวอย่าง) โหมดเดโมนี้ยังไม่ได้เชื่อมเซิร์ฟเวอร์ โค้ชจึงตอบด้วยข้อความตัวอย่าง",
+          en: "(Sample) This demo mode has no server connected, so the coach replies with sample text.",
         },
       },
-    );
+    ]);
   };
+  const clear = () => {
+    setMsgs([]);
+    try {
+      window.sessionStorage.removeItem(HISTORY_KEY);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  if (locked) {
+    return (
+      <section className="card mx-auto max-w-xl p-8 text-center" aria-labelledby="coach-lock-h">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-surface-3 ring-1 ring-line">
+          <Lock className="size-6 text-fg-2" aria-hidden />
+        </span>
+        <h1 id="coach-lock-h" className="font-display mt-5 text-2xl font-semibold">{t("โค้ช AI สำหรับอายุ 18 ปีขึ้นไป", "AI coach is 18+")}</h1>
+        <p className="mt-3 text-fg-2">
+          {t(
+            "บริการ AI ที่เราใช้กำหนดให้ผู้ใช้ต้องอายุ 18 ปีขึ้นไป แต่คุณยังใช้แผน คลังท่า และชาเลนจ์ได้ครบทุกอย่าง",
+            "The AI service we use requires users to be 18 or older. Your plan, library and challenges still work fully.",
+          )}
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link href="/plan" className="btn-primary inline-flex h-11 items-center rounded-full px-5 font-semibold">{t("ไปที่แผน", "Go to plan")}</Link>
+          <Link href="/library" className="inline-flex h-11 items-center rounded-full border border-line px-5 hover:bg-surface-2">{t("คลังท่า", "Library")}</Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -92,22 +215,51 @@ export default function CoachPage() {
             <h1 id="coach-h" className="font-display text-xl font-semibold">{t("โค้ช", "Coach")}</h1>
             <p className="truncate text-sm text-fg-2">{t("คำแนะนำทั่วไป ไม่ใช่คำแนะนำทางการแพทย์", "General guidance, not medical advice")}</p>
           </div>
-          <Badge tone="warning">{t("ตัวอย่าง", "Sample")}</Badge>
+          {real ? (
+            remaining !== null && <Badge tone={remaining > 3 ? "neutral" : "warning"}>{t(`เหลือ ${remaining} คำถาม`, `${remaining} left today`)}</Badge>
+          ) : (
+            <Badge tone="warning">{t("ตัวอย่าง", "Sample")}</Badge>
+          )}
         </header>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite">
+        {real && (
+          <p role="note" className="flex gap-2 border-b border-line bg-surface-2/60 px-4 py-2.5 text-sm text-fg-2">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+            {t(
+              "เดโมนี้ใช้ Gemini รุ่นฟรี ข้อความอาจถูก Google ตรวจทานเพื่อพัฒนาบริการ — อย่าพิมพ์ชื่อ ข้อมูลส่วนตัว หรือข้อมูลสุขภาพ",
+              "This demo uses Gemini's free tier; messages may be reviewed by Google to improve its services — don't type names, personal or health details.",
+            )}
+          </p>
+        )}
+
+        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite" aria-busy={busy}>
+          {real && msgs.length === 0 && (
+            <div className="mx-auto max-w-sm pt-10 text-center text-fg-2">
+              <CoachMark size={56} className="mx-auto" />
+              <p className="mt-4">{t("ถามเรื่องท่าออกกำลังกาย การพัก หรือแผนของคุณได้เลย", "Ask about exercises, recovery or your plan.")}</p>
+            </div>
+          )}
           {msgs.map((m, i) =>
             m.from === "me" ? (
-              <p key={i} className="ml-auto w-fit max-w-[85%] rounded-[20px] rounded-br-md bg-surface-3 px-4 py-2.5">{t.l(m.text)}</p>
+              <p key={i} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-surface-3 px-4 py-2.5">{t.l(m.text)}</p>
             ) : (
               <div key={i} className="flex max-w-[92%] gap-3">
                 <CoachMark size={28} className="mt-0.5 shrink-0" />
                 <div className="space-y-3">
-                  <p className="leading-relaxed">{t.l(m.text)}</p>
+                  {m.text.en === "" && busy && i === msgs.length - 1 ? (
+                    <p className="flex items-center gap-1.5 py-2" aria-label={t("โค้ชกำลังพิมพ์", "Coach is typing")}>
+                      {[0, 1, 2].map((d) => (
+                        <span key={d} className="size-2 animate-pulse rounded-full bg-fg-3 motion-reduce:animate-none" style={{ animationDelay: `${d * 150}ms` }} />
+                      ))}
+                    </p>
+                  ) : (
+                    <p className={m.error ? "leading-relaxed text-fg-2" : "whitespace-pre-wrap leading-relaxed"}>{t.l(m.text)}</p>
+                  )}
                   {m.swaps && (
                     <ul className="grid gap-2 sm:grid-cols-2">
                       {m.swaps.map((id) => {
-                        const e = byId(id)!;
+                        const e = byId(id);
+                        if (!e) return null;
                         return (
                           <li key={id} className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2">
                             <ExerciseVisual e={e} mode="ghost" className="h-12 w-16 shrink-0 !rounded-[10px]" />
@@ -133,7 +285,12 @@ export default function CoachPage() {
         <div className="border-t border-line p-3 sm:p-4">
           <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
             {CHIPS.map((c) => (
-              <button key={c.key} onClick={() => ask(c.label, SAMPLES[c.key])} className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg">
+              <button
+                key={c.key}
+                onClick={() => chip(c)}
+                disabled={busy || waiting}
+                className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg disabled:opacity-40"
+              >
                 {t.l(c.label)}
               </button>
             ))}
@@ -153,7 +310,7 @@ export default function CoachPage() {
               maxLength={500}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   send();
                 }
@@ -161,7 +318,12 @@ export default function CoachPage() {
               placeholder={t("ถามโค้ชได้เลย…", "Ask your coach…")}
               className="max-h-32 min-h-12 flex-1 resize-none rounded-[24px] border border-line bg-surface-2 px-4 py-3 placeholder:text-fg-3"
             />
-            <button type="submit" aria-label={t("ส่ง", "Send")} disabled={!draft.trim()} className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40">
+            <button
+              type="submit"
+              aria-label={t("ส่ง", "Send")}
+              disabled={!draft.trim() || busy || waiting}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40"
+            >
               <ArrowUp className="size-5" />
             </button>
           </form>
@@ -174,24 +336,29 @@ export default function CoachPage() {
         <ul className="mt-4 space-y-4">
           {(
             [
-              ["plan", "แผนรายสัปดาห์", "Weekly plan"],
+              ["plan", "ชื่อท่าในแผนสัปดาห์นี้", "Exercises in this week's plan"],
               ["equipment", "อุปกรณ์", "Equipment"],
               ["goal", "เป้าหมาย", "Goal"],
-              ["limits", "ข้อจำกัด/อาการบาดเจ็บ", "Limitation notes"],
-            ] as [keyof typeof ctx, string, string][]
+            ] as [keyof typeof share, string, string][]
           ).map(([k, th, en]) => (
-            <li key={k} className={cx("flex items-center justify-between gap-3")}>
+            <li key={k} className="flex items-center justify-between gap-3">
               <span>{t(th, en)}</span>
-              <Switch checked={ctx[k]} onChange={(v) => setCtx({ ...ctx, [k]: v })} label={t(th, en)} />
+              <Switch checked={share[k]} onChange={(v) => setShare({ ...share, [k]: v })} label={t(th, en)} />
             </li>
           ))}
         </ul>
         <p className="mt-5 border-t border-line pt-4 text-sm text-fg-2">
           {t(
-            `ข้อมูลอ่อนไหวปิดไว้เป็นค่าเริ่มต้น โค้ชจะไม่วินิจฉัยอาการ และจะแนะนำให้พบผู้เชี่ยวชาญเมื่อจำเป็น · โปรไฟล์: ${prefs.profile.displayName}`,
-            `Sensitive notes are off by default. The coach won't diagnose and will suggest professional help when needed · Profile: ${prefs.profile.displayName}`,
+            "ไม่ส่งชื่อ อายุ ข้อมูลร่างกาย หรือข้อจำกัด/อาการบาดเจ็บของคุณให้ AI เลย โค้ชจะไม่วินิจฉัยอาการ และจะแนะนำให้พบผู้เชี่ยวชาญเมื่อจำเป็น",
+            "Your name, age, body metrics and limitation notes are never sent to the AI. The coach won't diagnose and will suggest professional help when needed.",
           )}
         </p>
+        {real && (
+          <p className="mt-3 text-xs text-fg-3">
+            {t("ประวัติแชทเก็บไว้ในแท็บเบราว์เซอร์นี้เท่านั้น", "Chat history stays in this browser tab only.")}{" "}
+            <button onClick={clear} className="underline hover:text-fg">{t("ล้างแชท", "Clear chat")}</button>
+          </p>
+        )}
       </aside>
     </div>
   );
