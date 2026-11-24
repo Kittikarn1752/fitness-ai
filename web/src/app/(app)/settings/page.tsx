@@ -9,6 +9,7 @@ import { Button, Chip, cx, Dialog, Segmented, Stepper, Switch } from "@/componen
 import { useT } from "@/lib/i18n";
 import { STORAGE_KEY, usePrefs, type Goal, type Locale, type ThemeId } from "@/lib/prefs";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { deleteMyAccount, exportMyData } from "@/server/account";
 import { EQUIPMENT_LABEL } from "@/mock/exercises";
 import { DOW } from "@/mock/plan";
 import { EQUIPMENT_CHOICES, LIMITATIONS } from "@/mock/profile";
@@ -35,16 +36,46 @@ export default function SettingsPage() {
   const { prefs, set, setProfile, reset } = usePrefs();
   const p = prefs.profile;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState("");
+  const [account, setAccount] = useState<{ busy?: "export" | "delete"; error?: string }>({});
+  const real = isSupabaseConfigured();
   const flip = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify({ note: "Fitness AI prototype — mock data export", profile: p, prefs: { theme: prefs.theme, locale: prefs.locale } }, null, 2)], { type: "application/json" });
+  const download = (data: unknown, name: string) => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "fitness-ai-prototype-export.json";
+    a.download = name;
     a.click();
     URL.revokeObjectURL(url);
+  };
+  const exportData = async () => {
+    if (!real) return download({ note: "Fitness AI prototype — mock data export", profile: p, prefs: { theme: prefs.theme, locale: prefs.locale } }, "fitness-ai-prototype-export.json");
+    setAccount({ busy: "export" });
+    const r = await exportMyData();
+    if (!r.ok) return setAccount({ error: t("ส่งออกข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง", "Export failed. Please try again.") });
+    download(r.data, `fitness-ai-export-${new Date().toISOString().slice(0, 10)}.json`);
+    setAccount({});
+  };
+  const deleteAccount = async () => {
+    if (!real) {
+      reset();
+      router.push("/");
+      return;
+    }
+    setAccount({ busy: "delete" });
+    const r = await deleteMyAccount(deletePhrase.trim());
+    if (!r.ok) return setAccount({ error: t("ลบบัญชีไม่สำเร็จ ข้อมูลของคุณยังอยู่ครบ ลองใหม่อีกครั้ง", "Deletion failed — your data is unchanged. Please try again.") });
+    try {
+      window.sessionStorage.removeItem("fitness-ai:coach-history");
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    // A full reload on purpose (not router.push): drops every provider's in-memory copy of the deleted user's data.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/?deleted=1");
   };
 
   const index = [
@@ -174,8 +205,8 @@ export default function SettingsPage() {
               <Button variant="secondary" onClick={() => { set({ tourSeen: false }); router.push("/home"); }}>
                 <PlayCircle className="size-4" aria-hidden /> {t("ดูทัวร์แนะนำอีกครั้ง", "Replay app tour")}
               </Button>
-              <Button variant="secondary" onClick={exportData}>
-                <Download className="size-4" aria-hidden /> {t("ส่งออกข้อมูลของฉัน", "Export my data")}
+              <Button variant="secondary" onClick={exportData} disabled={!!account.busy}>
+                <Download className="size-4" aria-hidden /> {account.busy === "export" ? t("กำลังส่งออก…", "Exporting…") : t("ส่งออกข้อมูลของฉัน", "Export my data")}
               </Button>
               {isSupabaseConfigured() ? (
                 <form
@@ -200,12 +231,15 @@ export default function SettingsPage() {
                   <LogOut className="size-4" aria-hidden /> {t("ออกจากระบบ", "Sign out")}
                 </Button>
               )}
-              <Button variant="danger" onClick={() => setConfirmDelete(true)} disabled={isSupabaseConfigured()}>
+              <Button variant="danger" onClick={() => { setDeletePhrase(""); setAccount({}); setConfirmDelete(true); }} disabled={!!account.busy}>
                 <Trash2 className="size-4" aria-hidden /> {t("ลบบัญชี", "Delete account")}
               </Button>
             </div>
-            {isSupabaseConfigured() && (
-              <p className="mt-3 text-sm text-fg-3">{t("การลบบัญชีจริงจะเปิดใช้ในส่วนที่ 9 (ส่งออก/ลบข้อมูล)", "Real account deletion arrives in slice 9 (export/delete).")}</p>
+            {account.error && !confirmDelete && <p className="mt-3 text-sm text-danger" role="alert">{account.error}</p>}
+            {real && (
+              <p className="mt-3 text-sm text-fg-3">
+                {t("ไฟล์ส่งออกมีข้อมูลทั้งหมดที่เราเก็บเกี่ยวกับคุณ (JSON) ส่วนประวัติแชทโค้ชไม่ได้เก็บบนเซิร์ฟเวอร์", "The export contains everything we store about you (JSON). Coach chat history is never stored on the server.")}
+              </p>
             )}
           </Section>
         </div>
@@ -217,12 +251,38 @@ export default function SettingsPage() {
         title={t("ลบบัญชีถาวร?", "Delete account permanently?")}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmDelete(false)}>{t("ยกเลิก", "Cancel")}</Button>
-            <Button variant="danger" onClick={() => { reset(); router.push("/"); }}>{t("ลบ (ต้นแบบ)", "Delete (prototype)")}</Button>
+            <Button variant="ghost" onClick={() => setConfirmDelete(false)} disabled={account.busy === "delete"}>{t("ยกเลิก", "Cancel")}</Button>
+            <Button variant="danger" onClick={deleteAccount} disabled={account.busy === "delete" || (real && deletePhrase.trim() !== "DELETE")}>
+              {account.busy === "delete" ? t("กำลังลบ…", "Deleting…") : real ? t("ลบบัญชีถาวร", "Delete permanently") : t("ลบ (ต้นแบบ)", "Delete (prototype)")}
+            </Button>
           </>
         }
       >
-        <p>{t("ในต้นแบบนี้จะล้างข้อมูลจำลองในเบราว์เซอร์ ในเวอร์ชันจริงจะลบข้อมูลของคุณจากเซิร์ฟเวอร์และไม่สามารถกู้คืนได้", "In this prototype it clears the mock data in this browser. In production it deletes your server data and cannot be undone.")}</p>
+        {real ? (
+          <div className="space-y-4">
+            <p>
+              {t(
+                "จะลบบัญชีและข้อมูลทั้งหมดของคุณออกจากเซิร์ฟเวอร์ทันที — โปรไฟล์ ข้อมูลร่างกาย ข้อจำกัด แผน ประวัติการฝึก เควส สตรีค และคะแนน Rep Battle กู้คืนไม่ได้",
+                "This immediately deletes your account and all your data from our server — profile, body metrics, limitations, plans, workout history, quests, streak and Rep Battle scores. It cannot be undone.",
+              )}
+            </p>
+            <p className="text-sm text-fg-2">{t("แนะนำให้กด “ส่งออกข้อมูลของฉัน” เก็บไว้ก่อน", "Tip: use “Export my data” first if you want a copy.")}</p>
+            <label className="block">
+              <span className="text-sm">{t("พิมพ์ DELETE เพื่อยืนยัน", "Type DELETE to confirm")}</span>
+              <input
+                value={deletePhrase}
+                onChange={(e) => setDeletePhrase(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="mt-1.5 h-11 w-full rounded-[var(--radius-btn)] border border-line bg-surface-2 px-3 font-mono tracking-wider"
+              />
+            </label>
+            {account.error && <p className="text-sm text-danger" role="alert">{account.error}</p>}
+          </div>
+        ) : (
+          <p>{t("ในโหมดเดโมนี้จะล้างข้อมูลจำลองในเบราว์เซอร์", "In this demo mode it clears the mock data in this browser.")}</p>
+        )}
       </Dialog>
     </div>
   );

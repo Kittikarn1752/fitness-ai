@@ -690,20 +690,23 @@ function FinalCall() {
   );
 }
 
-/** Shows why the visitor landed here after a protected-route redirect or a failed sign-in. */
+/** Shows why the visitor landed here: protected-route redirect, failed sign-in, or a deleted account. */
 function SignInNotice() {
   const t = useT();
   const [reason, setReason] = useState<string | null>(null);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setReason(new URLSearchParams(window.location.search).get("signin"));
+    const q = new URLSearchParams(window.location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once after hydration
+    setReason(q.get("deleted") === "1" ? "deleted" : q.get("signin"));
   }, []);
-  if (reason !== "required" && reason !== "failed") return null;
+  if (reason !== "required" && reason !== "failed" && reason !== "deleted") return null;
   return (
     <div role="status" className="fixed inset-x-4 top-20 z-50 mx-auto max-w-md rounded-full border border-line bg-surface-1/90 px-5 py-3 text-center text-sm shadow-2xl backdrop-blur">
       {reason === "required"
         ? t("กรุณาเข้าสู่ระบบด้วย Google ก่อนเข้าแอป", "Please sign in with Google to open the app")
-        : t("เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง", "Sign-in didn't work — please try again")}
+        : reason === "deleted"
+          ? t("ลบบัญชีและข้อมูลทั้งหมดของคุณเรียบร้อยแล้ว", "Your account and all your data have been deleted")
+          : t("เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง", "Sign-in didn't work — please try again")}
     </div>
   );
 }
