@@ -89,3 +89,43 @@ describe("weekInfo (user's local calendar)", () => {
     expect(weekInfo(t, "America/New_York", "mon").today).toBe("2026-11-01"); // DST ends that day
   });
 });
+
+describe("plan engine · 40-move library (2026-11-24)", () => {
+  const level = (id: string) => EXERCISES.find((e) => e.id === id)!.level;
+  it("keeps the original moves for people who own dumbbells", () => {
+    const w = ids(generateWeek(base, EXERCISES, 0));
+    for (const id of ["goblet-squat", "one-arm-row", "romanian-deadlift", "shoulder-press", "reverse-lunge"]) expect(w).toContain(id);
+  });
+  it("bands only → band moves instead of bodyweight fallbacks", () => {
+    const w = ids(generateWeek({ ...base, equipment: ["bands"] }, EXERCISES, 0));
+    expect(w).toEqual(expect.arrayContaining(["band-squat", "band-seated-row", "band-shoulder-press"]));
+  });
+  it("gym machines → leg press and seated row", () => {
+    const w = ids(generateWeek({ ...base, equipment: ["machine"] }, EXERCISES, 0));
+    expect(w).toEqual(expect.arrayContaining(["leg-press", "seated-row-machine"]));
+  });
+  it("kettlebell → swing, row and press", () => {
+    const w = ids(generateWeek({ ...base, equipment: ["kettlebell"] }, EXERCISES, 0));
+    expect(w).toEqual(expect.arrayContaining(["kettlebell-swing", "kettlebell-row", "kettlebell-press"]));
+  });
+  it("barbell moves (level 3) only for people with some experience", () => {
+    const fresh = ids(generateWeek({ ...base, experience: "new", equipment: ["barbell"] }, EXERCISES, 0));
+    expect(fresh.every((id) => level(id) <= 2)).toBe(true);
+    expect(fresh).toContain("squat-reach");
+    const some = ids(generateWeek({ ...base, experience: "some", equipment: ["barbell"] }, EXERCISES, 0));
+    expect(some).toContain("barbell-squat");
+  });
+  it("a lower-back limitation skips swings, barbell hinges and rows", () => {
+    const w = ids(generateWeek({ ...base, equipment: ["kettlebell", "barbell"], limitations: ["lowerback"] }, EXERCISES, 0));
+    for (const id of ["kettlebell-swing", "barbell-rdl", "barbell-row", "romanian-deadlift"]) expect(w).not.toContain(id);
+  });
+  it("every chosen move exists and fits the equipment for each single-equipment profile", () => {
+    for (const eq of ["bodyweight", "dumbbells", "bands", "kettlebell", "barbell", "machine", "pullupbar"]) {
+      const have = new Set([eq, "bodyweight", "mat"]);
+      for (const id of ids(generateWeek({ ...base, equipment: [eq] }, EXERCISES, 0))) {
+        const e = EXERCISES.find((x) => x.id === id)!;
+        expect(e.equipment.every((x) => have.has(x) || x === "bench")).toBe(true);
+      }
+    }
+  });
+});

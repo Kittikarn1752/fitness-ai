@@ -7,6 +7,7 @@
  */
 import type { EquipmentId } from "@/components/art";
 import type { L } from "@/lib/i18n";
+import { MORE_EXERCISES } from "./exercises-more.ts";
 
 export type Muscle =
   | "chest"
@@ -99,7 +100,7 @@ export const LEVEL_LABEL: Record<1 | 2 | 3, L> = {
   3: { th: "กลาง", en: "Intermediate" },
 };
 
-export const EXERCISES: Exercise[] = [
+const BASE_EXERCISES: Exercise[] = [
   {
     id: "goblet-squat",
     flow: "1760",
@@ -412,6 +413,9 @@ export const EXERCISES: Exercise[] = [
     harder: { th: "วิดกับโต๊ะหรือเคาน์เตอร์", en: "Use a table or counter instead" },
   },
 ];
+
+/** First 12 (stage 1) + 28 added 2026-11-24 so every equipment choice has moves. */
+export const EXERCISES: Exercise[] = [...BASE_EXERCISES, ...MORE_EXERCISES];
 
 export const byId = (id: string) => EXERCISES.find((e) => e.id === id);
 

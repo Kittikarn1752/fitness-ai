@@ -8,7 +8,7 @@ import type { EquipmentId } from "@/components/art";
 import type { L } from "@/lib/i18n";
 import type { Exercise, MuscleGroup } from "@/mock/exercises";
 
-export const ENGINE_VERSION = "v1-2026-11-24";
+export const ENGINE_VERSION = "v2-2026-11-24"; // v2: slot candidates per equipment (40-move library)
 
 export type DayStatus = "past" | "done" | "today" | "upcoming" | "rest";
 export type PlanDay = {
@@ -35,11 +35,37 @@ export type EngineProfile = {
   limitations: string[];
 };
 
-const TEMPLATES: Record<string, { title: L; focus: MuscleGroup[]; ids: string[] }> = {
-  "full-a": { title: { th: "ทั้งตัว A", en: "Full Body A" }, focus: ["legs", "chest", "back", "core"], ids: ["goblet-squat", "push-up", "one-arm-row", "glute-bridge", "dead-bug"] },
-  "full-b": { title: { th: "ทั้งตัว B", en: "Full Body B" }, focus: ["legs", "shoulders", "glutes", "core"], ids: ["reverse-lunge", "shoulder-press", "romanian-deadlift", "knee-push-up", "dead-bug"] },
-  lower: { title: { th: "ร่างกายส่วนล่าง", en: "Lower Body" }, focus: ["legs", "glutes"], ids: ["goblet-squat", "romanian-deadlift", "reverse-lunge", "glute-bridge", "dead-bug"] },
-  upper: { title: { th: "ร่างกายส่วนบน", en: "Upper Body" }, focus: ["chest", "back", "shoulders", "arms"], ids: ["knee-push-up", "one-arm-row", "shoulder-press", "biceps-curl", "lateral-raise"] },
+/**
+ * Each slot lists candidates in preference order. The first is the original stage-1 move, so plans
+ * for people who own dumbbells are unchanged; later ones cover bands, kettlebell, machines, barbell,
+ * pull-up bar and no-equipment training. The first candidate that fits equipment, experience level
+ * and reported limitations wins; otherwise the original fallback chain applies.
+ */
+const SQUAT = ["goblet-squat", "leg-press", "band-squat", "barbell-squat", "squat-reach"];
+const HINGE = ["romanian-deadlift", "kettlebell-swing", "barbell-rdl", "seated-leg-curl"];
+const ROW = ["one-arm-row", "kettlebell-row", "seated-row-machine", "lat-pulldown", "band-seated-row", "barbell-row", "band-assisted-pull-up"];
+const PRESS = ["shoulder-press", "kettlebell-press", "band-shoulder-press"];
+const LUNGE = ["reverse-lunge", "split-squat"];
+const CURL = ["biceps-curl", "band-biceps-curl"];
+const RAISE = ["lateral-raise", "plank-shoulder-tap"];
+
+const TEMPLATES: Record<string, { title: L; focus: MuscleGroup[]; ids: (string | string[])[] }> = {
+  "full-a": { title: { th: "ทั้งตัว A", en: "Full Body A" }, focus: ["legs", "chest", "back", "core"], ids: [SQUAT, "push-up", ROW, "glute-bridge", "dead-bug"] },
+  "full-b": { title: { th: "ทั้งตัว B", en: "Full Body B" }, focus: ["legs", "shoulders", "glutes", "core"], ids: [LUNGE, PRESS, HINGE, "knee-push-up", "dead-bug"] },
+  lower: { title: { th: "ร่างกายส่วนล่าง", en: "Lower Body" }, focus: ["legs", "glutes"], ids: [SQUAT, HINGE, LUNGE, "glute-bridge", "dead-bug"] },
+  upper: { title: { th: "ร่างกายส่วนบน", en: "Upper Body" }, focus: ["chest", "back", "shoulders", "arms"], ids: ["knee-push-up", ROW, PRESS, CURL, RAISE] },
+};
+
+/** Highest exercise level offered per experience (barbell and chin-ups are level 3). */
+const MAX_LEVEL: Record<EngineProfile["experience"], number> = { new: 2, some: 3, regular: 3 };
+
+/** Candidates skipped for a reported limitation (illustrative; to be clinically reviewed). */
+const LIMIT_AVOID: Record<string, string[]> = {
+  knee: ["reverse-lunge", "split-squat", "barbell-squat"],
+  lowerback: ["romanian-deadlift", "kettlebell-swing", "barbell-rdl", "barbell-row", "barbell-squat"],
+  shoulder: ["shoulder-press", "kettlebell-press", "band-shoulder-press"],
+  wrist: [],
+  other: [],
 };
 
 /** Training days per frequency — rest days sit between sessions where possible. */
@@ -102,6 +128,20 @@ function resolve(id: string, p: EngineProfile, byId: (id: string) => Exercise | 
   return byId(cur) ? cur : null;
 }
 
+/** Picks the first candidate that fits; falls back to the original rules for the first candidate. */
+function pick(slot: string | string[], p: EngineProfile, byId: (id: string) => Exercise | undefined): string | null {
+  const list = typeof slot === "string" ? [slot] : slot;
+  if (list.length > 1) {
+    const max = MAX_LEVEL[p.experience] ?? 2;
+    for (const c of list) {
+      if (p.limitations.some((l) => LIMIT_AVOID[l]?.includes(c))) continue;
+      const e = byId(c);
+      if (e && available(e, p.equipment) && e.level <= max) return resolve(c, p, byId);
+    }
+  }
+  return resolve(list[0], p, byId);
+}
+
 /** Builds the 7 days of a week. `todayDow` = 0..6 (Mon=0), or -1 for a future week. */
 export function generateWeek(p: EngineProfile, catalog: Exercise[], todayDow: number, overrides: Record<string, string[]> = {}): PlanDay[] {
   const byId = (id: string) => catalog.find((e) => e.id === id);
@@ -120,7 +160,7 @@ export function generateWeek(p: EngineProfile, catalog: Exercise[], todayDow: nu
       return { id, dow, kind: "mobility", title: { th: "ยืดเหยียด · ไม่บังคับ", en: "Mobility · optional" }, focus: ["core"], minutes: 15, exercises: ids, status, isToday } as PlanDay;
     }
     const tpl = TEMPLATES[key];
-    const ids = overrides[id] ?? Array.from(new Set(tpl.ids.map((x) => resolve(x, p, byId)).filter((x): x is string => !!x)));
+    const ids = overrides[id] ?? Array.from(new Set(tpl.ids.map((x) => pick(x, p, byId)).filter((x): x is string => !!x)));
     return { id, dow, kind: "workout", title: tpl.title, focus: tpl.focus, minutes: 8 + ids.length * 5, exercises: ids, status, isToday } as PlanDay;
   });
 }
