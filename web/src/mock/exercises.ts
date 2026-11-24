@@ -95,9 +95,10 @@ export const EQUIPMENT_LABEL: Record<EquipmentId, L> = {
 };
 
 export const LEVEL_LABEL: Record<1 | 2 | 3, L> = {
-  1: { th: "เริ่มต้น", en: "Beginner" },
-  2: { th: "เริ่มต้น+", en: "Beginner+" },
-  3: { th: "กลาง", en: "Intermediate" },
+  // plain difficulty words (owner, 2026-11-24): "เริ่มต้น+" was unclear
+  1: { th: "ง่าย", en: "Easy" },
+  2: { th: "ปานกลาง", en: "Moderate" },
+  3: { th: "ท้าทาย", en: "Challenging" },
 };
 
 const BASE_EXERCISES: Exercise[] = [
