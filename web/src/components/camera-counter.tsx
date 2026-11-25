@@ -29,7 +29,7 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
   const [unclear, setUnclear] = useState(false);
   const stream = useRef<MediaStream | null>(null);
   const model = useRef<Landmarker | null>(null);
-  const raf = useRef(0);
+  const cancelFrame = useRef<() => void>(() => undefined);
   const counter = useRef<ReturnType<typeof createCounter> | null>(null);
   const onRepsRef = useRef(onReps);
   useEffect(() => {
@@ -37,7 +37,7 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
   }, [onReps]);
 
   const stop = useCallback(() => {
-    cancelAnimationFrame(raf.current);
+    cancelFrame.current();
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
     model.current?.close();
@@ -90,10 +90,32 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
     let last = 0;
     let unclearRun = 0;
     let shown = 0;
-    const loop = (now: number) => {
-      raf.current = requestAnimationFrame(loop);
+    // Process only NEW camera frames. Re-reading a stale frame with a fresh timestamp makes the next
+    // real frame look like an impossible jump (dropped reps on throttled/slow devices — found 2026-11-25).
+    const rvfc = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+    const schedule = () => {
+      if (rvfc) {
+        // time the frame was CAPTURED (camera) or its media time — not when the callback ran,
+        // which can bunch up on a busy/throttled page and fake impossible joint speeds
+        const id = v.requestVideoFrameCallback((now, meta) => loop(meta.captureTime ?? (meta.mediaTime ? meta.mediaTime * 1000 : now)));
+        cancelFrame.current = () => v.cancelVideoFrameCallback(id);
+      } else {
+        const id = requestAnimationFrame(loop);
+        cancelFrame.current = () => cancelAnimationFrame(id);
+      }
+    };
+    let lastVideoTime = -1;
+    let lastTs = 0;
+    const loop = (frameMs: number) => {
+      schedule();
+      const now = Math.max(frameMs, lastTs + 1); // MediaPipe VIDEO mode needs increasing timestamps
       if (now - last < FRAME_MS || !model.current || v.readyState < 2) return;
+      if (!rvfc) {
+        if (v.currentTime === lastVideoTime) return; // fallback: skip if the frame hasn't changed
+        lastVideoTime = v.currentTime;
+      }
       last = now;
+      lastTs = now;
       let r: ReturnType<Landmarker["detectForVideo"]>;
       try {
         r = model.current.detectForVideo(v, now);
@@ -115,7 +137,7 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
         onRepsRef.current(shown);
       }
     };
-    raf.current = requestAnimationFrame(loop);
+    schedule();
   }, [kind, stop]);
 
   return { videoRef, canvasRef, status, unclear, start, stop };
