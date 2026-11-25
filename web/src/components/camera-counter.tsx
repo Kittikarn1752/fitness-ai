@@ -243,7 +243,7 @@ export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStar
               aria-label={t("ภาพจากกล้อง", "Camera preview")}
             />
             <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-contain" aria-hidden />
-            {immersive && children}
+            {immersive && status === "ready" && children}
             {!immersive && status === "ready" && onExpand && (
               <button type="button" onClick={onExpand} aria-label={t("ขยายกล้องเต็มจอ", "Open full-screen camera")} className="absolute inset-0 grid place-items-end p-2">
                 <span className="grid size-8 place-items-center rounded-full bg-black/60 text-white">
@@ -266,7 +266,6 @@ export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStar
           </div>,
           document.body,
         )}
-      {on && !immersive && <p className="text-sm text-fg-2">{t("กล้องเปิดอยู่ — ดูภาพได้ที่มุมจอ", "Camera is on — preview in the corner")}</p>}
 
       {on ? (
         <button type="button" onClick={onStop} className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg">

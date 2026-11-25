@@ -60,17 +60,23 @@ export default function RepBattlePage() {
     setMode(m);
   };
 
-  // full-screen camera view: opens when the camera is ready (also shows the final score);
-  // "Exit" cancels a running round (nothing saved) and returns to the page
+  // full-screen camera view: opens when the camera is ready (also shows the final score).
+  // "Exit" ends camera mode: cancels a running round (nothing saved) AND turns the camera off
+  // (owner, 2026-11-25: exiting must release the camera, not keep it running in a corner).
   const [fullView, setFullView] = useState(true);
-  const immersive = camOn && camStatus === "ready" && fullView;
+  const immersive = camOn && (camStatus === "ready" || camStatus === "loading") && fullView;
   const exitFull = useCallback(() => {
     if (phase === "countdown" || phase === "live") {
       setPhase("setup"); // cancel the round: the save effect only runs on "result", so nothing is saved
       setReps(0);
     }
     setFullView(false);
-  }, [phase]);
+    camStop(); // stops every camera track → the browser's camera indicator goes off
+  }, [phase, camStop]);
+  const openCamera = () => {
+    setFullView(true);
+    void camStart();
+  };
   useEffect(() => {
     if (!immersive) return;
     const prev = document.body.style.overflow;
@@ -220,7 +226,7 @@ export default function RepBattlePage() {
 
           {camOn && kind && (
             <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
-              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} immersive={immersive} onExpand={() => setFullView(true)}>
+              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={openCamera} onStop={exitFull} immersive={immersive}>
                 <div className="pointer-events-none absolute inset-0 flex flex-col text-white">
                   <div className="pointer-events-auto flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 to-transparent px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
                     <div className="min-w-0">
