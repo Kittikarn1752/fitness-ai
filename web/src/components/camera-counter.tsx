@@ -6,7 +6,8 @@
  * The camera starts only after an explicit tap, and tap-counting always remains available.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Camera, CameraOff, EyeOff, ShieldCheck } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Camera, CameraOff, EyeOff, Maximize2, ShieldCheck } from "lucide-react";
 import { cx } from "./ui";
 import { useT } from "@/lib/i18n";
 import { createCounter, features, type Kind, type Lm } from "@/lib/pose/rep-rules";
@@ -185,11 +186,20 @@ type PanelProps = {
   immersive?: boolean;
   /** overlay drawn on top of the full-screen camera (count, timer, buttons) */
   children?: ReactNode;
+  /** tap on the small corner preview → back to full screen */
+  onExpand?: () => void;
 };
 
-export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStart, onStop, immersive = false, children }: PanelProps) {
+export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStart, onStop, immersive = false, children, onExpand }: PanelProps) {
   const t = useT();
   const on = status === "ready" || status === "loading";
+  // The camera box is portalled to <body>: inside the app layout an animated/transformed ancestor traps
+  // `position: fixed` and page cards painted over the video (owner screenshot, 2026-11-25).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
   return (
     <div className="space-y-3">
       {!on && (
@@ -210,39 +220,53 @@ export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStar
       {status === "nocamera" && <Note text={t("ไม่พบกล้องบนอุปกรณ์นี้ ใช้การแตะนับแทนได้", "No camera found on this device — tap to count instead.")} />}
       {status === "error" && <Note text={t("เปิดกล้องหรือโหลดตัวจับท่าไม่สำเร็จ ลองใหม่ หรือแตะนับเองแทน", "Couldn't start the camera or pose model. Try again, or tap to count.")} />}
 
-      <div
-        className={cx(
-          "overflow-hidden bg-black",
-          immersive ? "fixed left-0 top-0 z-[60] h-dvh w-screen" : "relative rounded-[var(--radius-card)]",
-          !on && "hidden",
-        )}
-        role={immersive ? "dialog" : undefined}
-        aria-modal={immersive || undefined}
-        aria-label={immersive ? t("โหมดกล้อง", "Camera mode") : undefined}
-      >
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className={cx("block w-full -scale-x-100 object-cover", immersive ? "h-full" : "aspect-[4/3]")}
-          aria-label={t("ภาพจากกล้อง", "Camera preview")}
-        />
-        {/* object-cover on the canvas too, so the skeleton lines up with the cropped video */}
-        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" aria-hidden />
-        {immersive && children}
-        {status === "loading" && <p className="absolute inset-0 grid place-items-center text-sm text-white">{t("กำลังเปิดกล้อง…", "Starting camera…")}</p>}
-        {status === "ready" && unclear && (
-          <p
-            role="status"
+      {mounted &&
+        createPortal(
+          <div
             className={cx(
-              "absolute inset-x-3 flex items-center justify-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-sm text-white",
-              immersive ? "top-1/2 -translate-y-1/2" : "bottom-3",
+              "fixed z-[70] overflow-hidden bg-black",
+              immersive
+                ? "left-0 top-0 h-dvh w-screen"
+                : "bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 w-40 rounded-2xl shadow-2xl ring-1 ring-white/15 sm:bottom-6 sm:right-6 sm:w-60",
+              !on && "hidden",
             )}
+            role={immersive ? "dialog" : undefined}
+            aria-modal={immersive || undefined}
+            aria-label={immersive ? t("โหมดกล้อง", "Camera mode") : undefined}
           >
-            <EyeOff className="size-4" aria-hidden /> {t("มองไม่ชัด — ถอยให้เห็นทั้งตัว", "View unclear — step back so your whole body is in view")}
-          </p>
+            {/* object-contain: show the WHOLE camera frame (what the model sees) — no cropping of the body */}
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className={cx("block w-full -scale-x-100 object-contain", immersive ? "h-full" : "aspect-[4/3]")}
+              aria-label={t("ภาพจากกล้อง", "Camera preview")}
+            />
+            <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-contain" aria-hidden />
+            {immersive && children}
+            {!immersive && status === "ready" && onExpand && (
+              <button type="button" onClick={onExpand} aria-label={t("ขยายกล้องเต็มจอ", "Open full-screen camera")} className="absolute inset-0 grid place-items-end p-2">
+                <span className="grid size-8 place-items-center rounded-full bg-black/60 text-white">
+                  <Maximize2 className="size-4" aria-hidden />
+                </span>
+              </button>
+            )}
+            {status === "loading" && <p className="absolute inset-0 grid place-items-center text-sm text-white">{t("กำลังเปิดกล้อง…", "Starting camera…")}</p>}
+            {status === "ready" && unclear && (
+              <p
+                role="status"
+                className={cx(
+                  "pointer-events-none absolute inset-x-3 flex items-center justify-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-white",
+                  immersive ? "top-1/2 -translate-y-1/2 text-sm" : "bottom-2 text-[11px]",
+                )}
+              >
+                <EyeOff className="size-4 shrink-0" aria-hidden /> {immersive ? t("มองไม่ชัด — ถอยให้เห็นทั้งตัว", "View unclear — step back so your whole body is in view") : t("มองไม่ชัด", "Unclear")}
+              </p>
+            )}
+          </div>,
+          document.body,
         )}
-      </div>
+      {on && !immersive && <p className="text-sm text-fg-2">{t("กล้องเปิดอยู่ — ดูภาพได้ที่มุมจอ", "Camera is on — preview in the corner")}</p>}
 
       {on ? (
         <button type="button" onClick={onStop} className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg">

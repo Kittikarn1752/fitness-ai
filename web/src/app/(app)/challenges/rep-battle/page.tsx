@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Camera, Grid3x3, Hand, Hourglass, Minimize2, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, Grid3x3, Hand, Hourglass, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { CameraPanel, useCameraCounter } from "@/components/camera-counter";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
@@ -60,20 +60,28 @@ export default function RepBattlePage() {
     setMode(m);
   };
 
-  // full-screen camera view: opens when the camera is ready, the shrink button returns to the card
+  // full-screen camera view: opens when the camera is ready (also shows the final score);
+  // "Exit" cancels a running round (nothing saved) and returns to the page
   const [fullView, setFullView] = useState(true);
-  const immersive = camOn && camStatus === "ready" && fullView && phase !== "result";
+  const immersive = camOn && camStatus === "ready" && fullView;
+  const exitFull = useCallback(() => {
+    if (phase === "countdown" || phase === "live") {
+      setPhase("setup"); // cancel the round: the save effect only runs on "result", so nothing is saved
+      setReps(0);
+    }
+    setFullView(false);
+  }, [phase]);
   useEffect(() => {
     if (!immersive) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && setFullView(false);
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && exitFull();
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [immersive]);
+  }, [immersive, exitFull]);
 
   // sound effects (synthesized; muted state remembered on this device)
   const [soundOn, setSoundOn] = useState(true);
@@ -212,7 +220,7 @@ export default function RepBattlePage() {
 
           {camOn && kind && (
             <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
-              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} immersive={immersive}>
+              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} immersive={immersive} onExpand={() => setFullView(true)}>
                 <div className="pointer-events-none absolute inset-0 flex flex-col text-white">
                   <div className="pointer-events-auto flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 to-transparent px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
                     <div className="min-w-0">
@@ -223,8 +231,13 @@ export default function RepBattlePage() {
                       <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? t("ปิดเสียง", "Mute") : t("เปิดเสียง", "Unmute")} className="grid size-11 place-items-center rounded-full bg-black/50 hover:bg-black/70">
                         {soundOn ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
                       </button>
-                      <button type="button" onClick={() => setFullView(false)} aria-label={t("ย่อหน้าจอกล้อง", "Exit full screen")} className="grid size-11 place-items-center rounded-full bg-black/50 hover:bg-black/70">
-                        <Minimize2 className="size-5" aria-hidden />
+                      <button
+                        type="button"
+                        onClick={exitFull}
+                        className="flex h-11 items-center gap-1.5 rounded-full bg-black/50 px-4 text-sm font-medium hover:bg-black/70"
+                        aria-label={phase === "countdown" || phase === "live" ? t("ออก (ยกเลิกรอบนี้ ไม่บันทึกคะแนน)", "Exit (cancel this round, not saved)") : t("ออกจากโหมดกล้อง", "Exit camera mode")}
+                      >
+                        <X className="size-5" aria-hidden /> {t("ออก", "Exit")}
                       </button>
                     </div>
                   </div>
@@ -232,6 +245,21 @@ export default function RepBattlePage() {
                   <div className="px-4 text-center" aria-live="polite">
                     {phase === "setup" && (
                       <p className="mx-auto max-w-xs rounded-2xl bg-black/55 px-4 py-2.5 text-sm">{t("ยืนในท่าเตรียมให้กล้องเห็นทั้งตัว แล้วกดเริ่ม", "Get into the start position with your whole body in view, then press Start")}</p>
+                    )}
+                    {phase === "result" && (
+                      <div className="mx-auto max-w-sm rounded-3xl bg-black/60 px-5 py-4 backdrop-blur-sm">
+                        <p className="text-sm text-white/80">{t("หมดเวลา! คะแนนรอบนี้", "Time! Your score")}</p>
+                        <p className="tabular font-display text-7xl font-semibold leading-none">
+                          {reps}
+                          <span className="ml-2 align-middle text-lg font-normal text-white/85">{t("ครั้ง", "reps")}</span>
+                        </p>
+                        {(!real || save.state === "saved") && reps > 0 && (
+                          <p className="mt-2 text-base font-medium text-accent">
+                            {reps > before ? t("สถิติใหม่!", "New personal best!") : t(`อีก ${before - reps + 1} ครั้งจะทำลายสถิติ`, `${before - reps + 1} more to beat your best`)}
+                          </p>
+                        )}
+                        {real && SAVE_MSG[save.state] && <p className="mt-1 text-sm text-white/85" role="status">{t.l(SAVE_MSG[save.state]!)}</p>}
+                      </div>
                     )}
                     {phase === "live" && (
                       <p className="tabular font-display text-[22vw] font-semibold leading-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] sm:text-[128px]">
@@ -248,6 +276,12 @@ export default function RepBattlePage() {
                   <div className="pointer-events-auto bg-gradient-to-t from-black/75 to-transparent px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-12">
                     {phase === "setup" && (
                       <Button size="xl" className="w-full" onClick={start}>{t("เริ่มแข่ง", "Start battle")}</Button>
+                    )}
+                    {phase === "result" && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <Button size="lg" onClick={start} disabled={save.state === "saving"}><RotateCcw className="size-5" aria-hidden /> {t("อีกรอบ", "Again")}</Button>
+                        <Button size="lg" variant="secondary" onClick={exitFull}>{t("ออก", "Exit")}</Button>
+                      </div>
                     )}
                     {phase === "live" && (
                       <div className="space-y-3">
