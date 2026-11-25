@@ -86,7 +86,10 @@ export const RULES: Record<Kind, Rule> = {
  * minRepSec: fastest allowed rep. maxDegPerSec: faster joint "jumps" are glitches (scene cut, person
  * leaving frame) and are treated as unclear (R-01 bench: a cross-fade produced a false squat).
  */
-export const DEFAULTS = { minVis: 0.5, confirmFrames: 2, minRepSec: 0.4, maxDegPerSec: 600, mergeSec: 0.6 };
+// confirmFrames 1 (was 2): with 2, a quick bounce at the top (< ~130 ms at 15 fps) never confirmed "up" and
+// fast reps were lost (owner phone test, 2026-11-25). Single-frame noise is still blocked by the low/high
+// hysteresis gap and the maxDegPerSec jump filter.
+export const DEFAULTS = { minVis: 0.5, confirmFrames: 1, minRepSec: 0.4, maxDegPerSec: 600, mergeSec: 0.6 };
 
 type Track = {
   phase: "up" | "down" | "unknown";

@@ -52,6 +52,7 @@ This is the intended documentation map. Update the source-code section after the
 | `web/src/lib/coach-prompt.ts` | Coach request schema + prompt builder (generic context only, tested) |
 | `web/src/lib/pose/rep-rules.ts` | Camera rep-counting rules (pure, tested; also used by the R-01 bench) |
 | `web/src/components/camera-counter.tsx` | Camera + MediaPipe hook and panel (privacy note, overlay, unclear state) |
+| `web/src/lib/sound.ts` | Synthesized sound effects (Web Audio) + mute preference |
 | `web/vendor/mediapipe/` | Vendored pose model + NOTICE; WASM copied by `web/scripts/copy-mediapipe.mjs` |
 | `research/pose-bench/web/` | R-01 bench (localhost, launch config `pose-bench`) |
 | `web/src/lib/battle.ts` | Rep Battle moves, durations, plausibility cap (tested) |

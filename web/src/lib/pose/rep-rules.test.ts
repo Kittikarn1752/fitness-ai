@@ -47,6 +47,14 @@ describe("rep counters", () => {
     const r = run("pushup", reps(5, 165, 80), (a, t) => frame(t, { left: { elbow: a }, tilt: 5 }));
     expect(r.reps).toBe(0);
   });
+  it("counts fast squats that bounce straight out of the top (owner phone test, 2026-11-25)", () => {
+    // triangle wave 90° ↔ 150° at 15 fps: only ONE frame per rep is at/above the 145° 'up' threshold
+    const tri = Array.from({ length: 6 * 10 + 1 }, (_, i) => { const p = (i % 10) / 10; return 150 - 60 * (p < 0.5 ? p * 2 : 2 - p * 2); });
+    const c = createCounter("squat");
+    let s = c.step(null);
+    tri.forEach((a, i) => (s = c.step(frame(i / 15, { left: { knee: a } }))));
+    expect(s.reps).toBe(6);
+  });
   it("counts squats and ignores shallow bobs", () => {
     expect(run("squat", reps(4, 175, 95), (a, t) => frame(t, { left: { knee: a } })).reps).toBe(4);
     expect(run("squat", reps(4, 175, 140), (a, t) => frame(t, { left: { knee: a } })).reps).toBe(0);

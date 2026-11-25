@@ -74,6 +74,8 @@ Observation (no truth): CDC curls 47–64.7 s, lite·GPU, after the merge fix �
 
 **Selection (recommendation, pending stage B validation):** MediaPipe Pose Landmarker **lite**, GPU delegate with CPU fallback, + our rule layer. Reasons: only web-ready option with a permissive licence; identical counts to full on this bench at lower cost; 5.8 MB model. Re-test on phones and Safari before relying on it.
 
+**Update 2026-11-25:** after the owner's phone test (fast reps without a pause at the top were missed) `confirmFrames` went 2 → 1 and the app processes up to 30 fps; bench re-run (lite·GPU, 15 and 30 fps) gave identical counts. Live frames are now processed only when new (`requestVideoFrameCallback`) and timed by capture time.
+
 **Not tested yet:** phones (Android/iOS), Safari, live webcam latency, lighting/occlusion/angles beyond these clips, plank hold on real video, people of different body types, the full/heavy model licences (only the Lite card checked).
 
 ### Assumptions (unverified)

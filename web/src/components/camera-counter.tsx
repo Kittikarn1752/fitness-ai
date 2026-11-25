@@ -5,7 +5,7 @@
  * self-hosted in /mediapipe) + our rules in lib/pose/rep-rules.ts. No frame is uploaded or stored.
  * The camera starts only after an explicit tap, and tap-counting always remains available.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, CameraOff, EyeOff, ShieldCheck } from "lucide-react";
 import { cx } from "./ui";
 import { useT } from "@/lib/i18n";
@@ -18,7 +18,7 @@ type Landmarker = {
   close: () => void;
 };
 
-const FRAME_MS = 66; // ~15 fps is enough (R-01 bench) and keeps phones cool
+const FRAME_MS = 33; // up to ~30 fps: quick reps need finer timing (slow phones just process fewer frames)
 const UNCLEAR_AFTER = 8; // consecutive unclear frames before we tell the user
 
 /** Camera + pose model + counting loop. `counting` switches rep counting on (fresh counter each time). */
@@ -181,9 +181,13 @@ type PanelProps = {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   onStart: () => void;
   onStop: () => void;
+  /** full-screen camera view (same <video> element, so the camera never restarts) */
+  immersive?: boolean;
+  /** overlay drawn on top of the full-screen camera (count, timer, buttons) */
+  children?: ReactNode;
 };
 
-export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStart, onStop }: PanelProps) {
+export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStart, onStop, immersive = false, children }: PanelProps) {
   const t = useT();
   const on = status === "ready" || status === "loading";
   return (
@@ -206,12 +210,35 @@ export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStar
       {status === "nocamera" && <Note text={t("ไม่พบกล้องบนอุปกรณ์นี้ ใช้การแตะนับแทนได้", "No camera found on this device — tap to count instead.")} />}
       {status === "error" && <Note text={t("เปิดกล้องหรือโหลดตัวจับท่าไม่สำเร็จ ลองใหม่ หรือแตะนับเองแทน", "Couldn't start the camera or pose model. Try again, or tap to count.")} />}
 
-      <div className={cx("relative overflow-hidden rounded-[var(--radius-card)] bg-black", !on && "hidden")}>
-        <video ref={videoRef} playsInline muted className="block aspect-[4/3] w-full -scale-x-100 object-cover" aria-label={t("ภาพจากกล้อง", "Camera preview")} />
-        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100" aria-hidden />
+      <div
+        className={cx(
+          "overflow-hidden bg-black",
+          immersive ? "fixed left-0 top-0 z-[60] h-dvh w-screen" : "relative rounded-[var(--radius-card)]",
+          !on && "hidden",
+        )}
+        role={immersive ? "dialog" : undefined}
+        aria-modal={immersive || undefined}
+        aria-label={immersive ? t("โหมดกล้อง", "Camera mode") : undefined}
+      >
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          className={cx("block w-full -scale-x-100 object-cover", immersive ? "h-full" : "aspect-[4/3]")}
+          aria-label={t("ภาพจากกล้อง", "Camera preview")}
+        />
+        {/* object-cover on the canvas too, so the skeleton lines up with the cropped video */}
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" aria-hidden />
+        {immersive && children}
         {status === "loading" && <p className="absolute inset-0 grid place-items-center text-sm text-white">{t("กำลังเปิดกล้อง…", "Starting camera…")}</p>}
         {status === "ready" && unclear && (
-          <p role="status" className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-sm text-white">
+          <p
+            role="status"
+            className={cx(
+              "absolute inset-x-3 flex items-center justify-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-sm text-white",
+              immersive ? "top-1/2 -translate-y-1/2" : "bottom-3",
+            )}
+          >
             <EyeOff className="size-4" aria-hidden /> {t("มองไม่ชัด — ถอยให้เห็นทั้งตัว", "View unclear — step back so your whole body is in view")}
           </p>
         )}

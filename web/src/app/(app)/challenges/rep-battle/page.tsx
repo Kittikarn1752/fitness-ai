@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Grid3x3, Hand, Hourglass, RotateCcw } from "lucide-react";
+import { Camera, Grid3x3, Hand, Hourglass, Minimize2, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { CameraPanel, useCameraCounter } from "@/components/camera-counter";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
@@ -10,6 +10,7 @@ import { ExerciseVisual } from "@/components/visual";
 import { BATTLE_DURATIONS, BATTLE_MOVES, boardKey, maxReps, type BattleDuration, type BattleMove } from "@/lib/battle";
 import { useT, type L } from "@/lib/i18n";
 import type { Kind } from "@/lib/pose/rep-rules";
+import { loadSoundOn, saveSoundOn, sfx, unlockAudio } from "@/lib/sound";
 import { usePrefs } from "@/lib/prefs";
 import { byId } from "@/mock/exercises";
 import { getMyBattleBests, saveBattle } from "@/server/battle";
@@ -59,6 +60,54 @@ export default function RepBattlePage() {
     setMode(m);
   };
 
+  // full-screen camera view: opens when the camera is ready, the shrink button returns to the card
+  const [fullView, setFullView] = useState(true);
+  const immersive = camOn && camStatus === "ready" && fullView && phase !== "result";
+  useEffect(() => {
+    if (!immersive) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && setFullView(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [immersive]);
+
+  // sound effects (synthesized; muted state remembered on this device)
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoundOn(loadSoundOn());
+  }, []);
+  const toggleSound = () => {
+    unlockAudio();
+    setSoundOn((on) => {
+      saveSoundOn(!on);
+      return !on;
+    });
+  };
+  const prevPhase = useRef<Phase>("setup");
+  const prevReps = useRef(0);
+  useEffect(() => {
+    const was = prevPhase.current;
+    prevPhase.current = phase;
+    if (!soundOn) return;
+    if (phase === "countdown" && count > 0) sfx.tick();
+    if (phase === "live" && was === "countdown") sfx.go();
+    else if (phase === "live" && left > 0 && left <= 3) sfx.tick();
+    if (phase === "result" && was === "live") sfx.end();
+  }, [phase, count, left, soundOn]);
+  useEffect(() => {
+    if (phase === "live" && reps > prevReps.current) {
+      if (soundOn) sfx.rep();
+      // vibrate only after a real tap on the page (browsers block it otherwise)
+      if (countedBy === "camera" && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(30);
+    }
+    prevReps.current = reps;
+  }, [reps, phase, soundOn, countedBy]);
+
   // real mode: personal bests come from the server
   useEffect(() => {
     if (!real || !synced) return;
@@ -100,6 +149,8 @@ export default function RepBattlePage() {
   }, [phase, count, left, secs]);
 
   const start = () => {
+    unlockAudio(); // browsers allow sound only after a tap
+    setFullView(true);
     round.current += 1;
     setCountedBy(camOn ? "camera" : "tap");
     setSave({ state: "idle" });
@@ -150,6 +201,7 @@ export default function RepBattlePage() {
                 <div className="flex flex-wrap gap-2">
                   <Chip selected={mode === "tap"} onClick={() => chooseMode("tap")} icon={<Hand className="size-4" aria-hidden />}>{t("แตะนับเอง", "Tap to count")}</Chip>
                   <Chip selected={mode === "camera"} onClick={() => chooseMode("camera")} icon={<Camera className="size-4" aria-hidden />}>{t("นับด้วยกล้อง (ทดลอง)", "Camera count (beta)")}</Chip>
+                  <Chip selected={soundOn} onClick={toggleSound} icon={soundOn ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}>{soundOn ? t("เสียงเปิด", "Sound on") : t("เสียงปิด", "Sound off")}</Chip>
                 </div>
                 {mode === "camera" && !kind && (
                   <p className="mt-3 text-sm text-fg-2">{t("ท่านี้ยังนับด้วยกล้องไม่ได้ — ใช้การแตะนับ หรือเลือกสควอท วิดพื้น หรือม้วนแขน", "The camera can't count this move yet — tap to count, or pick squat, push-up or curl.")}</p>
@@ -160,7 +212,60 @@ export default function RepBattlePage() {
 
           {camOn && kind && (
             <div className={cx("mt-6", phase === "countdown" && "opacity-90")}>
-              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} />
+              <CameraPanel kind={kind} status={camStatus} unclear={unclear} videoRef={videoRef} canvasRef={canvasRef} onStart={camStart} onStop={camStop} immersive={immersive}>
+                <div className="pointer-events-none absolute inset-0 flex flex-col text-white">
+                  <div className="pointer-events-auto flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 to-transparent px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-lg font-semibold">{t.l(e.name).replace(/\s*\(.*\)/, "")}</p>
+                      <p className="text-sm text-white/80">{secs} {t("วินาที", "sec")} · {t("นับด้วยกล้อง", "camera count")}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? t("ปิดเสียง", "Mute") : t("เปิดเสียง", "Unmute")} className="grid size-11 place-items-center rounded-full bg-black/50 hover:bg-black/70">
+                        {soundOn ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+                      </button>
+                      <button type="button" onClick={() => setFullView(false)} aria-label={t("ย่อหน้าจอกล้อง", "Exit full screen")} className="grid size-11 place-items-center rounded-full bg-black/50 hover:bg-black/70">
+                        <Minimize2 className="size-5" aria-hidden />
+                      </button>
+                    </div>
+                  </div>
+                  {/* count + hint sit at the top so the middle of the screen (your body) stays visible */}
+                  <div className="px-4 text-center" aria-live="polite">
+                    {phase === "setup" && (
+                      <p className="mx-auto max-w-xs rounded-2xl bg-black/55 px-4 py-2.5 text-sm">{t("ยืนในท่าเตรียมให้กล้องเห็นทั้งตัว แล้วกดเริ่ม", "Get into the start position with your whole body in view, then press Start")}</p>
+                    )}
+                    {phase === "live" && (
+                      <p className="tabular font-display text-[22vw] font-semibold leading-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] sm:text-[128px]">
+                        {reps}
+                        <span className="ml-2 align-middle text-lg font-normal text-white/85">{t("ครั้ง", "reps")}</span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-1 items-center justify-center">
+                    {phase === "countdown" && (
+                      <p className="tabular font-display text-[38vw] font-semibold leading-none text-accent drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] sm:text-[220px]">{Math.max(count, 1)}</p>
+                    )}
+                  </div>
+                  <div className="pointer-events-auto bg-gradient-to-t from-black/75 to-transparent px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-12">
+                    {phase === "setup" && (
+                      <Button size="xl" className="w-full" onClick={start}>{t("เริ่มแข่ง", "Start battle")}</Button>
+                    )}
+                    {phase === "live" && (
+                      <div className="space-y-3">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-sm text-white/80">{t("เวลาที่เหลือ", "Time left")}</span>
+                          <span className={cx("tabular font-display text-3xl font-semibold", left <= 3 && "text-accent")}>{left}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuemin={0} aria-valuemax={secs} aria-valuenow={left} aria-label={t("เวลาที่เหลือ", "Time left")}>
+                          <div className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${(left / secs) * 100}%` }} />
+                        </div>
+                        <button type="button" onClick={() => chooseMode("tap")} className="w-full text-center text-sm text-white/85 underline underline-offset-4">
+                          {t("กล้องนับไม่ได้? สลับไปแตะนับเอง", "Camera not counting? Switch to tapping")}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CameraPanel>
               {phase === "setup" && camStatus === "ready" && (
                 <p className="mt-2 text-sm text-fg-2">{t("เริ่มจากท่ายืดสุด (ยืนตรง / แขนตรง) กล้องจะเริ่มนับเมื่อเห็นท่าเตรียม", "Start in the extended position (standing tall / arms straight) — counting starts once the camera sees it.")}</p>
               )}
