@@ -37,13 +37,27 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
     onRepsRef.current = onReps;
   }, [onReps]);
 
+  // Every start gets a session number and every stream we ever get is tracked, so "stop" releases ALL of
+  // them — including a stream that arrives after the user already pressed Exit (camera light stayed on,
+  // owner report 2026-11-25).
+  const session = useRef(0);
+  const allStreams = useRef(new Set<MediaStream>());
+  const release = (s: MediaStream | null | undefined) => s?.getTracks().forEach((t) => t.stop());
+
   const stop = useCallback(() => {
+    session.current++; // any start() still awaiting is now stale
     cancelFrame.current();
-    stream.current?.getTracks().forEach((t) => t.stop());
+    allStreams.current.forEach(release);
+    allStreams.current.clear();
+    release(stream.current);
     stream.current = null;
+    const v = videoRef.current;
+    if (v) {
+      release(v.srcObject as MediaStream | null);
+      v.srcObject = null;
+    }
     model.current?.close();
     model.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
     setStatus("idle");
     setUnclear(false);
   }, []);
@@ -54,20 +68,43 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
   }, [counting, kind]);
 
   useEffect(() => stop, [stop]); // release the camera when leaving the page
+  // privacy: release the camera when the tab/app goes to the background (or the page is left)
+  useEffect(() => {
+    const onHide = () => document.visibilityState === "hidden" && stream.current && stop();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, [stop]);
 
   const start = useCallback(async () => {
     if (!kind) return;
     if (!navigator.mediaDevices?.getUserMedia) return setStatus("nocamera");
+    stop(); // never run two cameras: release anything still open
+    const my = ++session.current;
+    const stale = () => my !== session.current;
     setStatus("loading");
+    let got: MediaStream;
     try {
-      stream.current = await navigator.mediaDevices.getUserMedia({
+      got = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
     } catch (e) {
+      if (stale()) return;
       const name = (e as DOMException)?.name;
       return setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" || name === "OverconstrainedError" ? "nocamera" : "error");
     }
+    allStreams.current.add(got);
+    if (stale()) {
+      // the user pressed Exit while the camera was starting → turn it off right away
+      release(got);
+      allStreams.current.delete(got);
+      return;
+    }
+    stream.current = got;
     try {
       const { FilesetResolver, PoseLandmarker } = await import("@mediapipe/tasks-vision");
       const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
@@ -77,8 +114,14 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
           runningMode: "VIDEO",
           numPoses: 1,
         });
-      model.current = (await make("GPU").catch(() => make("CPU"))) as unknown as Landmarker;
+      const lm = (await make("GPU").catch(() => make("CPU"))) as unknown as Landmarker;
+      if (stale()) {
+        lm.close();
+        return;
+      }
+      model.current = lm;
     } catch {
+      if (stale()) return;
       stop();
       return setStatus("error");
     }
@@ -86,6 +129,7 @@ export function useCameraCounter(kind: Kind | null, counting: boolean, onReps: (
     if (!v || !stream.current) return stop();
     v.srcObject = stream.current;
     await v.play().catch(() => undefined);
+    if (stale()) return;
     setStatus("ready");
 
     let last = 0;
@@ -252,6 +296,15 @@ export function CameraPanel({ kind, status, unclear, videoRef, canvasRef, onStar
               </button>
             )}
             {status === "loading" && <p className="absolute inset-0 grid place-items-center text-sm text-white">{t("กำลังเปิดกล้อง…", "Starting camera…")}</p>}
+            {immersive && status === "loading" && (
+              <button
+                type="button"
+                onClick={onStop}
+                className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] h-11 rounded-full bg-white/15 px-4 text-sm font-medium text-white hover:bg-white/25"
+              >
+                {t("ยกเลิก", "Cancel")}
+              </button>
+            )}
             {status === "ready" && unclear && (
               <p
                 role="status"
