@@ -31,7 +31,7 @@ This is the intended documentation map. Update the source-code section after the
 | `web/src/app/(app)/` | Signed-in screens: `home`, `plan`, `library`, `library/[id]`, `challenges` (+`leaderboard`, `rep-battle`), `coach`, `nutrition`, `settings`; `layout.tsx` = prototype gate + shell |
 | `web/src/components/` | `ui` primitives, `art` (flame/ring/glyphs), `pose` (SVG figures), `bodymap`, `shell` (nav), `quest`, `signin`, `challenges-nav` |
 | `web/src/lib/` | `prefs.tsx` (mock persisted state + pre-paint theme script), `i18n.ts` (TH/EN pairs) |
-| `web/src/mock/` | Mock exercises, plan generator, quests/streak, profile constants |
+| `web/src/mock/` | Mock exercises, plan generator, quests/streak, profile constants; `exercise-videos.ts` verified YouTube tutorial links per exercise |
 | `web/src/app/globals.css` | Semantic tokens for the 3 themes + cinematic utilities |
 | `research/pose-bench/` | Camera-phase research bench (models/media git-ignored) |
 | `.claude/launch.json` | Preview config (`prototype`, port 3000) |

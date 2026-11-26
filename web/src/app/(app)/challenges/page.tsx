@@ -95,8 +95,10 @@ export default function QuestsPage() {
               </li>
             ))}
           </ul>
+          {/* state preview is a demo-mode aid only; real users always see their live flame */}
+          {!quest.real && (
           <div className="mt-6 border-t border-line pt-4">
-            <p className="mb-2 text-xs text-fg-3">{t("ดูตัวอย่างสถานะ (ต้นแบบ)", "Preview states (prototype)")}</p>
+            <p className="mb-2 text-xs text-fg-3">{t("ดูตัวอย่างสถานะ (โหมดเดโม)", "Preview states (demo mode)")}</p>
             <Segmented<"live" | FlameState>
               size="sm"
               label={t("ดูตัวอย่างสถานะไฟ", "Preview flame state")}
@@ -110,6 +112,7 @@ export default function QuestsPage() {
               ]}
             />
           </div>
+          )}
         </aside>
       </div>
 

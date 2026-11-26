@@ -733,7 +733,7 @@ export default function Landing() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-10 text-sm text-fg-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <Wordmark className="text-base" />
-          <p>{t("ต้นแบบเพื่อรีวิวดีไซน์ · ข้อมูลจำลองทั้งหมด · ภาพเคลื่อนไหวท่า: Flow exercise dataset (CC0)", "Design prototype · all data is mock · Exercise motion: Flow exercise dataset (CC0)")}</p>
+          <p>{t("FitDuel · ภาพเคลื่อนไหวท่า: Flow exercise dataset (CC0) · ตัวจับท่า: MediaPipe (Apache-2.0)", "FitDuel · Exercise motion: Flow exercise dataset (CC0) · Pose detection: MediaPipe (Apache-2.0)")}</p>
           <Link href="/home" className="underline underline-offset-4 hover:text-fg">
             {t("เข้าแอป (ถ้าเข้าสู่ระบบแล้ว)", "Open app (if signed in)")}
           </Link>

@@ -62,7 +62,9 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cx("inline-flex items-center gap-1.5 font-display text-xl font-semibold tracking-tight", className)}>
       <span aria-hidden className="size-2 rounded-full bg-accent" />
-      Fitness AI
+      <span>
+        Fit<span className="text-accent">Duel</span>
+      </span>
     </span>
   );
 }

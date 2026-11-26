@@ -28,8 +28,8 @@ const plex = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Fitness AI — ต้นแบบ (Prototype)",
-  description: "Beginner-friendly, Thai-first fitness coach — clickable design prototype with mock data.",
+  title: "FitDuel",
+  description: "FitDuel — beginner-friendly, Thai-first workouts, daily quests and camera rep battles.",
 };
 
 export const viewport: Viewport = {

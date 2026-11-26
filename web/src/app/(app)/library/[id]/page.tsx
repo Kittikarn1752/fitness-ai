@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { AlertTriangle, ArrowLeft, BookOpenCheck, ChevronsDown, ChevronsUp, CirclePlay, Plus, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BookOpenCheck, ChevronsDown, ChevronsUp, CirclePlay, ExternalLink, Plus, ShieldAlert } from "lucide-react";
 import { EquipmentIcon } from "@/components/art";
 import { BodyMap, useBodyMapLabels } from "@/components/bodymap";
 import { ExerciseVisual } from "@/components/visual";
@@ -14,6 +14,7 @@ import { EQUIPMENT_LABEL, groupsFor, LEVEL_LABEL, MUSCLE_LABEL, repsLabel } from
 import { useCatalog } from "@/lib/catalog";
 import { usePlanStore } from "@/lib/plan-store";
 import { DOW } from "@/mock/plan";
+import { EXERCISE_VIDEOS, VIDEO_CHECKED } from "@/mock/exercise-videos";
 
 export default function ExerciseDetail() {
   const t = useT();
@@ -26,6 +27,7 @@ export default function ExerciseDetail() {
   const [view, setView] = useState<"loop" | "steps">("loop");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
+  const video = e ? EXERCISE_VIDEOS[e.id] : undefined;
 
   if (!e && catalog.status === "loading") {
     return <div className="card h-[60vh] animate-pulse" aria-busy="true" aria-label={t("กำลังโหลด", "Loading")} />;
@@ -175,15 +177,34 @@ export default function ExerciseDetail() {
             </p>
           </div>
 
-          <div className="card flex items-center gap-4 p-4">
-            <span className="grid h-16 w-24 shrink-0 place-items-center rounded-[var(--radius-btn)] bg-surface-2">
-              <CirclePlay className="size-7 text-fg-3" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="font-medium">{t("วิดีโอสอน", "Tutorial video")}</p>
-              <Badge tone="warning" className="mt-1">{t("ตัวอย่าง — รอตรวจสอบลิงก์", "Sample — link pending verification")}</Badge>
-            </div>
-          </div>
+          {video && (
+            <a
+              href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="card group flex items-center gap-4 p-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span className="grid h-16 w-24 shrink-0 place-items-center rounded-[var(--radius-btn)] bg-accent/15 text-accent transition-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                <CirclePlay className="size-8" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 font-medium">
+                  {t("ดูวิดีโอสอนบน YouTube", "Watch the tutorial on YouTube")}
+                  <ExternalLink className="size-3.5 shrink-0 text-fg-3" aria-hidden />
+                  <span className="sr-only">{t("(เปิดแท็บใหม่)", "(opens in a new tab)")}</span>
+                </span>
+                <span className="mt-0.5 block line-clamp-2 text-sm break-words text-fg-2" title={video.title}>{video.title}</span>
+                <span className="mt-0.5 block text-xs text-fg-3">
+                  {video.channel} · {t(`ตรวจลิงก์เมื่อ ${VIDEO_CHECKED}`, `Link checked ${VIDEO_CHECKED}`)}
+                </span>
+                {video.variant && (
+                  <Badge tone="warning" className="mt-1.5">
+                    {t("ท่าใกล้เคียง", "Close variant")}: {t.l(video.variant)}
+                  </Badge>
+                )}
+              </span>
+            </a>
+          )}
           <p className="flex items-center gap-2 text-sm text-fg-3">
             <BookOpenCheck className="size-4" aria-hidden />
             {e.source ? `${t("แหล่งอ้างอิง", "Source")}: ${e.source}` : t("แหล่งอ้างอิง: รอตรวจสอบ", "Source: pending verification")}

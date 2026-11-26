@@ -56,11 +56,11 @@ export default function SettingsPage() {
     URL.revokeObjectURL(url);
   };
   const exportData = async () => {
-    if (!real) return download({ note: "Fitness AI prototype — mock data export", profile: p, prefs: { theme: prefs.theme, locale: prefs.locale } }, "fitness-ai-prototype-export.json");
+    if (!real) return download({ note: "FitDuel demo mode — local data export", profile: p, prefs: { theme: prefs.theme, locale: prefs.locale } }, "fitduel-demo-export.json");
     setAccount({ busy: "export" });
     const r = await exportMyData();
     if (!r.ok) return setAccount({ error: t("ส่งออกข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง", "Export failed. Please try again.") });
-    download(r.data, `fitness-ai-export-${new Date().toISOString().slice(0, 10)}.json`);
+    download(r.data, `fitduel-export-${new Date().toISOString().slice(0, 10)}.json`);
     setAccount({});
   };
   const deleteAccount = async () => {
@@ -303,7 +303,7 @@ export default function SettingsPage() {
           <>
             <Button variant="ghost" onClick={() => setConfirmDelete(false)} disabled={account.busy === "delete"}>{t("ยกเลิก", "Cancel")}</Button>
             <Button variant="danger" onClick={deleteAccount} disabled={account.busy === "delete" || (real && deletePhrase.trim() !== "DELETE")}>
-              {account.busy === "delete" ? t("กำลังลบ…", "Deleting…") : real ? t("ลบบัญชีถาวร", "Delete permanently") : t("ลบ (ต้นแบบ)", "Delete (prototype)")}
+              {account.busy === "delete" ? t("กำลังลบ…", "Deleting…") : real ? t("ลบบัญชีถาวร", "Delete permanently") : t("ลบ (โหมดเดโม)", "Delete (demo mode)")}
             </Button>
           </>
         }

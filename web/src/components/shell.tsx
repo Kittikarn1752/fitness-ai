@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col border-r border-line bg-surface-1/80 backdrop-blur-xl sm:flex lg:w-[248px]"
       >
         <div className="flex h-16 items-center justify-center lg:justify-start lg:px-6">
-          <Link href="/home" aria-label="Fitness AI">
+          <Link href="/home" aria-label="FitDuel">
             <span className="lg:hidden">
               <span className="block size-3 rounded-full bg-accent" />
             </span>
@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Top bar */}
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
-        <Link href="/home" className="sm:hidden" aria-label="Fitness AI">
+        <Link href="/home" className="sm:hidden" aria-label="FitDuel">
           <Wordmark className="text-lg" />
         </Link>
         <span className="hidden sm:block" />

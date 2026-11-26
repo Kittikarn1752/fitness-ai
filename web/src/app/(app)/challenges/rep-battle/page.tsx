@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Grid3x3, Hand, Hourglass, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { Camera, Hand, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { CameraPanel, useCameraCounter } from "@/components/camera-counter";
 import { ChallengesNav } from "@/components/challenges-nav";
 import { RestRing } from "@/components/art";
-import { Badge, Button, ButtonLink, Chip, cx, ProtoNote } from "@/components/ui";
+import { Button, ButtonLink, Chip, cx, ProtoNote } from "@/components/ui";
 import { ExerciseVisual } from "@/components/visual";
 import { BATTLE_DURATIONS, BATTLE_MOVES, boardKey, maxReps, type BattleDuration, type BattleMove } from "@/lib/battle";
 import { useT, type L } from "@/lib/i18n";
@@ -178,12 +178,11 @@ export default function RepBattlePage() {
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("ชาเลนจ์", "Challenges")}</h1>
       <ChallengesNav />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mx-auto w-full max-w-3xl">
         <section className="card grain relative isolate overflow-hidden rounded-[var(--radius-hero)] p-6 sm:p-8" aria-labelledby="rb-h">
           <div aria-hidden className="spotlight absolute inset-0 -z-10" />
           <div className="flex items-center justify-between gap-3">
             <h2 id="rb-h" className="font-display text-2xl font-semibold">Rep Battle</h2>
-            <Badge tone="accent">{t("อนุมัติแล้ว", "Approved")}</Badge>
           </div>
 
           {phase === "setup" && (
@@ -384,22 +383,6 @@ export default function RepBattlePage() {
           </ProtoNote>
         </section>
 
-        <aside className="space-y-4" aria-labelledby="proposals-h">
-          <h2 id="proposals-h" className="font-display text-lg font-semibold">{t("ไอเดียเกมเพิ่มเติม", "More game ideas")}</h2>
-          {[
-            { icon: Grid3x3, th: "Workout Bingo", en: "Workout Bingo", dth: "ทำภารกิจสั้น ๆ ให้ครบเป็นแถวบนตาราง", den: "Complete short movement tasks to fill a row on a grid." },
-            { icon: Hourglass, th: "Endurance Survival", en: "Endurance Survival", dth: "ผ่านรอบออกกำลังและพักที่ยากขึ้นเรื่อย ๆ", den: "Survive rounds of exercise and rest that get harder." },
-          ].map(({ icon: Icon, th, en, dth, den }) => (
-            <article key={en} className="card border-dashed p-5 opacity-80">
-              <div className="flex items-start justify-between gap-3">
-                <Icon className="size-6 text-fg-3" aria-hidden />
-                <Badge tone="warning">{t("ยังไม่อนุมัติ · ดูตัวอย่างเท่านั้น", "Not approved · preview only")}</Badge>
-              </div>
-              <p className="font-display mt-3 text-lg font-semibold">{t(th, en)}</p>
-              <p className="mt-1 text-sm text-fg-2">{t(dth, den)}</p>
-            </article>
-          ))}
-        </aside>
       </div>
     </div>
   );

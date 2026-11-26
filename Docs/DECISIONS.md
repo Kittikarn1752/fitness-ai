@@ -24,9 +24,12 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 - Prompt package covers the 10 requested screens only; no Onboarding/Nutrition/Games-hub prompts for now.
 - Colour contrast values remain estimates until verified in `Docs/UX_SPEC.md`.
 
+## Owner decisions (2026-11-26)
+- **Brand name: FitDuel** (was "Fitness AI"). Shown in the wordmark, page title, AI coach prompt and export file names. Browser storage keys keep the old `fitnessai.*` names so saved settings are not lost.
+- **Workout Bingo and Endurance Survival rejected** ("เกมอื่นไม่เอา"). Their preview cards are removed; Rep Battle is the only game.
+- **Tutorial videos:** link out to YouTube (no embed, no thumbnails loaded from Google) only for videos from credible organisations (NASM, ACE, Cleveland Clinic, Dana-Farber, PartnerMD, Ask Doctor Jo), each checked via YouTube oEmbed. A video that shows a close variant gets a "ท่าใกล้เคียง" label. Exercises with no credible, verified video show no video card. List: `web/src/mock/exercise-videos.ts`, research: `Docs/RESEARCH.md` R-05.
+
 ## Proposed — approval required
-- Workout Bingo.
-- Endurance Survival.
 - Any extra features not explicitly included in the product brief.
 
 ## Technical candidates — not frozen
@@ -69,6 +72,5 @@ Owner approved `Docs/VISUAL_DIRECTION.md` and `Docs/REFERENCE_GENERATION_PROMPTS
 
 ## Pending owner decisions
 - Approve visual prototype and design system.
-- Approve whether Workout Bingo and/or Endurance Survival should be implemented.
 - Approve final architecture and hosting after research and cost review.
 - Before any public/commercial launch: switch Gemini to the paid tier, pick paid hosting plans, legal review of PDPA consent.
